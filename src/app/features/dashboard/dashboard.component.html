@@ -59,7 +59,9 @@
 
   <!-- Tab 1: Simulator & Financial Dashboard -->
   @if (activeTab() === 'simulator') {
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <section>
+      <h1 class="pwa-sr-only">Simulador Hipoteca y Reforma — Compra de Vivienda y Gastos</h1>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <!-- Left Column: Input Forms (5 cols on lg) -->
       <div class="lg:col-span-5 space-y-5">
         <app-property-form />
@@ -85,7 +87,8 @@
         <!-- Amortization Table (French System) -->
         <app-amortization-table />
       </div>
-    </div>
+      </div>
+    </section>
   }
 
   <!-- Tab 2: Guindalera Real Estate Market Observatory & Euribor -->
@@ -100,7 +103,10 @@
 
   <!-- Tab 4: Side-by-side Scenarios Comparison -->
   @if (activeTab() === 'comparison') {
-    <app-scenario-comparison />
+    <section>
+      <h1 class="pwa-sr-only">Comparativa Directa de Pisos y Escenarios</h1>
+      <app-scenario-comparison />
+    </section>
   }
 </div>
 

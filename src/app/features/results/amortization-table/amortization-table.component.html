@@ -1,8 +1,8 @@
-<div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
-  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+<div class="smp-card p-5 space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b smp-border-subtle pb-3">
     <div class="min-w-0">
-      <h2 class="text-sm font-bold text-slate-900">Cuadro de Amortización (Sistema Francés)</h2>
-      <p class="text-xs text-slate-500">Evolución de cuotas, amortización de capital e intereses acumulados</p>
+      <h2 class="text-sm font-bold smp-text-primary">Cuadro de Amortización (Sistema Francés)</h2>
+      <p class="text-xs smp-text-secondary">Evolución de cuotas, amortización de capital e intereses acumulados</p>
     </div>
 
     <button
@@ -10,29 +10,29 @@
       (click)="toggleExpanded()"
       [attr.aria-expanded]="isExpanded()"
       aria-controls="amortization-schedule-panel"
-      class="min-h-11 px-3.5 py-2 text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors shrink-0"
+      class="smp-action-btn smp-action-btn--brand min-h-11 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors shrink-0"
     >
       {{ isExpanded() ? 'Ocultar tabla' : 'Ver cuadro completo' }}
     </button>
   </div>
 
   <!-- Quick preview summary -->
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl smp-panel-subtle text-xs">
     <div class="flex items-center justify-between sm:block">
-      <span class="text-slate-500 block text-[11px]">Capital Inicial:</span>
-      <span class="font-bold text-slate-900 text-sm tabular-nums">
+      <span class="smp-text-secondary block text-[11px]">Capital Inicial:</span>
+      <span class="font-bold smp-text-primary text-sm tabular-nums">
         {{ results().totalLoanCapital | currencyFormat }}
       </span>
     </div>
     <div class="flex items-center justify-between sm:block">
-      <span class="text-slate-500 block text-[11px]">Intereses Totales:</span>
-      <span class="font-bold text-amber-600 text-sm tabular-nums">
+      <span class="smp-text-secondary block text-[11px]">Intereses Totales:</span>
+      <span class="font-bold smp-text-warning text-sm tabular-nums">
         {{ results().totalInterest | currencyFormat }}
       </span>
     </div>
     <div class="flex items-center justify-between sm:block">
-      <span class="text-slate-500 block text-[11px]">Coste Total Préstamo:</span>
-      <span class="font-bold text-indigo-700 text-sm tabular-nums">
+      <span class="smp-text-secondary block text-[11px]">Coste Total Préstamo:</span>
+      <span class="font-bold smp-text-brand text-sm tabular-nums">
         {{ results().totalLoanCost | currencyFormat }}
       </span>
     </div>
@@ -44,11 +44,11 @@
       tabindex="0"
       role="region"
       aria-label="Cuadro de amortización anual"
-      class="smp-amortization-wrap border border-slate-200 rounded-xl"
+      class="smp-amortization-wrap border rounded-xl"
     >
       <table class="smp-amortization-table w-full text-left text-xs border-collapse">
-        <thead class="sticky top-0 bg-slate-100 text-slate-600 font-semibold text-[11px] shadow-xs">
-          <tr class="border-b border-slate-200">
+        <thead class="sticky top-0 smp-table-head-sticky font-semibold text-[11px] shadow-xs">
+          <tr class="border-b">
             <th class="py-2.5 px-3">Año</th>
             <th class="py-2.5 px-3 text-right">Cuotas Totales</th>
             <th class="py-2.5 px-3 text-right">Capital Amortizado</th>
@@ -56,14 +56,14 @@
             <th class="py-2.5 px-3 text-right">Capital Pendiente</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100 text-slate-700">
+        <tbody class="smp-divide-subtle smp-text-secondary">
           @for (item of yearlySummary(); track item.year) {
-            <tr class="hover:bg-slate-50 transition-colors">
-              <td class="py-2 px-3 font-semibold text-slate-900">Año {{ item.year }}</td>
+            <tr class="smp-table-row transition-colors">
+              <td class="py-2 px-3 font-semibold smp-text-primary">Año {{ item.year }}</td>
               <td class="py-2 px-3 text-right font-medium tabular-nums">{{ item.totalPayment | currencyFormat }}</td>
-              <td class="py-2 px-3 text-right text-emerald-700 font-medium tabular-nums">+{{ item.totalPrincipal | currencyFormat }}</td>
-              <td class="py-2 px-3 text-right text-amber-700 font-medium tabular-nums">{{ item.totalInterest | currencyFormat }}</td>
-              <td class="py-2 px-3 text-right font-semibold text-slate-800 tabular-nums">{{ item.remainingBalance | currencyFormat }}</td>
+              <td class="py-2 px-3 text-right smp-text-success font-medium tabular-nums">+{{ item.totalPrincipal | currencyFormat }}</td>
+              <td class="py-2 px-3 text-right smp-text-warning font-medium tabular-nums">{{ item.totalInterest | currencyFormat }}</td>
+              <td class="py-2 px-3 text-right font-semibold smp-text-primary tabular-nums">{{ item.remainingBalance | currencyFormat }}</td>
             </tr>
           }
         </tbody>

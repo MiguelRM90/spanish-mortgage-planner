@@ -6,7 +6,7 @@
 }
 
 .smp-chart-scroll:focus-visible {
-  outline: 2px solid var(--color-indigo-600);
+  outline: 2px solid var(--pwa-brand-500);
   outline-offset: 2px;
 }
 
@@ -18,4 +18,16 @@
   .smp-chart-inner {
     min-width: 650px;
   }
+}
+
+.smp-chart-axis-text {
+  fill: var(--smp-chart-label);
+}
+
+.smp-chart-dot--asking {
+  background-color: var(--smp-chart-asking-line);
+}
+
+.smp-chart-dot--real {
+  background-color: var(--smp-chart-real-line);
 }

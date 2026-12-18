@@ -10,3 +10,19 @@
   color: #ffffff;
   box-shadow: var(--pwa-shadow-sm);
 }
+
+.smp-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.smp-theme-toggle {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.smp-theme-toggle__icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}

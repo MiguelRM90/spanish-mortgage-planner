@@ -1,11 +1,20 @@
 import { TestBed } from '@angular/core/testing';
+import { ThemeService } from 'pwa-ui-core/services';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
+    localStorage.removeItem('pwa_ui_theme');
     await TestBed.configureTestingModule({
       imports: [AppComponent],
     }).compileComponents();
+  });
+
+  afterEach(() => {
+    localStorage.removeItem('pwa_ui_theme');
+    document.documentElement.classList.remove('dark', 'light');
+    document.documentElement.removeAttribute('data-theme');
+    document.documentElement.style.colorScheme = '';
   });
 
   it('should create the app', () => {
@@ -66,5 +75,34 @@ describe('AppComponent', () => {
     expect(tabs[0].getAttribute('aria-selected')).toBe('false');
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
     expect(compiled.querySelector('#panel-market[role="tabpanel"]')).toBeTruthy();
+  });
+
+  it('should render header theme toggle and switch between dark and system light modes', async () => {
+    const themeService = TestBed.inject(ThemeService);
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const toggleBtn = compiled.querySelector('button.smp-theme-toggle') as HTMLButtonElement | null;
+    expect(toggleBtn).toBeTruthy();
+    expect(themeService.isDark()).toBe(false);
+    expect(toggleBtn?.getAttribute('aria-label')).toBe('Cambiar a modo oscuro');
+
+    toggleBtn?.click();
+    fixture.detectChanges();
+
+    expect(themeService.isDark()).toBe(true);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(toggleBtn?.getAttribute('aria-label')).toBe('Cambiar a modo claro');
+
+    toggleBtn?.click();
+    fixture.detectChanges();
+
+    expect(themeService.isDark()).toBe(false);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(themeService.mode()).toBe('system');
+    expect(toggleBtn?.getAttribute('aria-label')).toBe('Cambiar a modo oscuro');
   });
 });

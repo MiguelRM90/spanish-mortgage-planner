@@ -1,22 +1,22 @@
-<div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
-  <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+<div class="smp-card p-5 space-y-4">
+  <div class="flex items-center justify-between border-b smp-border-subtle pb-3">
     <div>
-      <h2 class="text-sm font-bold text-slate-900">Desglose Visual de la Inversión y Fondos</h2>
-      <p class="text-xs text-slate-500">Distribución de capital entre banco, fondos propios, impuestos y obra</p>
+      <h2 class="text-sm font-bold smp-text-primary">Desglose Visual de la Inversión y Fondos</h2>
+      <p class="text-xs smp-text-secondary">Distribución de capital entre banco, fondos propios, impuestos y obra</p>
     </div>
   </div>
 
   <!-- Total Operation Visual Bar -->
   <div class="space-y-2">
-    <div class="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700">
+    <div class="flex items-center justify-between gap-2 text-xs font-semibold smp-text-secondary">
       <span>Coste Total de la Operación Inmueble</span>
-      <span class="text-sm font-bold text-slate-900 tabular-nums">{{ results().totalProjectCost | currencyFormat }}</span>
+      <span class="text-sm font-bold smp-text-primary tabular-nums">{{ results().totalProjectCost | currencyFormat }}</span>
     </div>
 
     <div
       role="img"
       [attr.aria-label]="'Distribución total: Hipoteca ' + (results().totalLoanCapital | currencyFormat) + ', Entrada ' + (results().downPayment | currencyFormat) + ', Gastos ' + (results().totalPurchaseExpenses | currencyFormat) + ', Reforma ' + (results().renovationResults.totalRenovationCost | currencyFormat)"
-      class="h-4 w-full bg-slate-100 rounded-full overflow-hidden flex"
+      class="h-4 w-full smp-progress-track rounded-full overflow-hidden flex"
     >
       <!-- Financed Capital -->
       <div
@@ -43,77 +43,77 @@
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px]">
       <div class="flex items-center gap-1.5 min-w-0">
         <span class="w-3 h-3 rounded-sm bg-indigo-600 shrink-0"></span>
-        <span class="text-slate-600">Hipoteca: <strong class="tabular-nums">{{ results().totalLoanCapital | currencyFormat }}</strong></span>
+        <span class="smp-text-secondary">Hipoteca: <strong class="smp-text-primary tabular-nums">{{ results().totalLoanCapital | currencyFormat }}</strong></span>
       </div>
       <div class="flex items-center gap-1.5 min-w-0">
         <span class="w-3 h-3 rounded-sm bg-indigo-300 shrink-0"></span>
-        <span class="text-slate-600">Entrada: <strong class="tabular-nums">{{ results().downPayment | currencyFormat }}</strong></span>
+        <span class="smp-text-secondary">Entrada: <strong class="smp-text-primary tabular-nums">{{ results().downPayment | currencyFormat }}</strong></span>
       </div>
       <div class="flex items-center gap-1.5 min-w-0">
         <span class="w-3 h-3 rounded-sm bg-amber-400 shrink-0"></span>
-        <span class="text-slate-600">Gastos: <strong class="tabular-nums">{{ results().totalPurchaseExpenses | currencyFormat }}</strong></span>
+        <span class="smp-text-secondary">Gastos: <strong class="smp-text-primary tabular-nums">{{ results().totalPurchaseExpenses | currencyFormat }}</strong></span>
       </div>
       <div class="flex items-center gap-1.5 min-w-0">
         <span class="w-3 h-3 rounded-sm bg-emerald-500 shrink-0"></span>
-        <span class="text-slate-600">Reforma: <strong class="tabular-nums">{{ results().renovationResults.totalRenovationCost | currencyFormat }}</strong></span>
+        <span class="smp-text-secondary">Reforma: <strong class="smp-text-primary tabular-nums">{{ results().renovationResults.totalRenovationCost | currencyFormat }}</strong></span>
       </div>
     </div>
   </div>
 
   <!-- Detailed Expenses Breakdown Table -->
-  <div class="pt-2 border-t border-slate-100">
-    <h3 class="text-xs font-bold text-slate-800 mb-2">Desglose Detallado de Gastos de Compraventa</h3>
+  <div class="pt-2 border-t smp-border-subtle">
+    <h3 class="text-xs font-bold smp-text-primary mb-2">Desglose Detallado de Gastos de Compraventa</h3>
     <div class="smp-breakdown-table-wrap">
       <table class="smp-breakdown-table w-full text-left text-xs border-collapse">
         <thead>
-          <tr class="border-b border-slate-200 text-slate-500 font-semibold text-[11px]">
+          <tr class="border-b smp-text-secondary font-semibold text-[11px]">
             <th class="py-1.5 pr-2">Concepto</th>
             <th class="py-1.5 px-2 text-right">Porcentaje / Base</th>
             <th class="py-1.5 pl-2 text-right">Importe</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100 text-slate-700">
+        <tbody class="smp-divide-subtle smp-text-primary">
           <tr>
             <td class="py-1.5 pr-2 font-medium">ITP (Impuesto Transmisiones Madrid)</td>
-            <td class="py-1.5 px-2 text-right text-slate-500">{{ inputs().itpRate }}% sobre compra</td>
-            <td class="py-1.5 pl-2 text-right font-semibold text-slate-900 tabular-nums">{{ results().itpAmount | currencyFormat }}</td>
+            <td class="py-1.5 px-2 text-right smp-text-secondary">{{ inputs().itpRate }}% sobre compra</td>
+            <td class="py-1.5 pl-2 text-right font-semibold smp-text-primary tabular-nums">{{ results().itpAmount | currencyFormat }}</td>
           </tr>
           <tr>
             <td class="py-1.5 pr-2 font-medium">Arancel de Notaría</td>
-            <td class="py-1.5 px-2 text-right text-slate-500">Escritura pública</td>
-            <td class="py-1.5 pl-2 text-right font-semibold text-slate-900 tabular-nums">{{ inputs().notaryFee | currencyFormat }}</td>
+            <td class="py-1.5 px-2 text-right smp-text-secondary">Escritura pública</td>
+            <td class="py-1.5 pl-2 text-right font-semibold smp-text-primary tabular-nums">{{ inputs().notaryFee | currencyFormat }}</td>
           </tr>
           <tr>
             <td class="py-1.5 pr-2 font-medium">Registro de la Propiedad</td>
-            <td class="py-1.5 px-2 text-right text-slate-500">Inscripción registral</td>
-            <td class="py-1.5 pl-2 text-right font-semibold text-slate-900 tabular-nums">{{ inputs().registryFee | currencyFormat }}</td>
+            <td class="py-1.5 px-2 text-right smp-text-secondary">Inscripción registral</td>
+            <td class="py-1.5 pl-2 text-right font-semibold smp-text-primary tabular-nums">{{ inputs().registryFee | currencyFormat }}</td>
           </tr>
           <tr>
             <td class="py-1.5 pr-2 font-medium">Gestoría Administrativa</td>
-            <td class="py-1.5 px-2 text-right text-slate-500">Tramitación de escritura</td>
-            <td class="py-1.5 pl-2 text-right font-semibold text-slate-900 tabular-nums">{{ inputs().managementFee | currencyFormat }}</td>
+            <td class="py-1.5 px-2 text-right smp-text-secondary">Tramitación de escritura</td>
+            <td class="py-1.5 pl-2 text-right font-semibold smp-text-primary tabular-nums">{{ inputs().managementFee | currencyFormat }}</td>
           </tr>
           <tr>
             <td class="py-1.5 pr-2 font-medium">Tasación Oficial Homologada</td>
-            <td class="py-1.5 px-2 text-right text-slate-500">Valoración ECO banco</td>
-            <td class="py-1.5 pl-2 text-right font-semibold text-slate-900 tabular-nums">{{ inputs().appraisalFee | currencyFormat }}</td>
+            <td class="py-1.5 px-2 text-right smp-text-secondary">Valoración ECO banco</td>
+            <td class="py-1.5 pl-2 text-right font-semibold smp-text-primary tabular-nums">{{ inputs().appraisalFee | currencyFormat }}</td>
           </tr>
-          <tr class="font-semibold bg-slate-50/70">
-            <td class="py-2 pr-2 text-slate-900">Subtotal Gastos e Impuestos</td>
-            <td class="py-2 px-2 text-right text-slate-500">Escrituración e ITP</td>
-            <td class="py-2 pl-2 text-right text-indigo-700 tabular-nums">{{ results().totalPurchaseExpenses | currencyFormat }}</td>
+          <tr class="font-semibold smp-row-subtle">
+            <td class="py-2 pr-2 smp-text-primary">Subtotal Gastos e Impuestos</td>
+            <td class="py-2 px-2 text-right smp-text-secondary">Escrituración e ITP</td>
+            <td class="py-2 pl-2 text-right smp-text-brand tabular-nums">{{ results().totalPurchaseExpenses | currencyFormat }}</td>
           </tr>
           @if (results().renovationResults.totalRenovationCost > 0) {
-            <tr class="text-slate-700">
+            <tr class="smp-text-primary">
               <td class="py-1.5 pr-2 font-medium">Reforma Integral (con IVA 10% e ICIO 4%)</td>
-              <td class="py-1.5 px-2 text-right text-slate-500">{{ scenario().inputs.builtSquareMeters || 120 }} m² ({{ results().renovationResults.costPerSqMeterWithTaxes | currencyFormat }}/m²)</td>
-              <td class="py-1.5 pl-2 text-right font-semibold text-emerald-700 tabular-nums">{{ results().renovationResults.totalRenovationCost | currencyFormat }}</td>
+              <td class="py-1.5 px-2 text-right smp-text-secondary">{{ scenario().inputs.builtSquareMeters || 120 }} m² ({{ results().renovationResults.costPerSqMeterWithTaxes | currencyFormat }}/m²)</td>
+              <td class="py-1.5 pl-2 text-right font-semibold smp-text-success tabular-nums">{{ results().renovationResults.totalRenovationCost | currencyFormat }}</td>
             </tr>
           }
-          <tr class="font-bold bg-indigo-50/50 border-t-2 border-indigo-200">
-            <td class="py-2.5 pr-2 text-indigo-950 text-sm">Coste Total de la Operación</td>
-            <td class="py-2.5 px-2 text-right text-indigo-700 text-[11px]">Compra + Gastos + Obra</td>
-            <td class="py-2.5 pl-2 text-right font-extrabold text-indigo-950 text-sm tabular-nums">{{ results().totalProjectCost | currencyFormat }}</td>
+          <tr class="font-bold smp-row-brand-total">
+            <td class="py-2.5 pr-2 smp-text-brand-strong text-sm">Coste Total de la Operación</td>
+            <td class="py-2.5 px-2 text-right smp-text-brand text-[11px]">Compra + Gastos + Obra</td>
+            <td class="py-2.5 pl-2 text-right font-extrabold smp-text-brand-strong text-sm tabular-nums">{{ results().totalProjectCost | currencyFormat }}</td>
           </tr>
         </tbody>
       </table>

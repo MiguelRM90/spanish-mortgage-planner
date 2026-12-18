@@ -3,7 +3,7 @@
   <app-scenario-manager />
 
   <!-- Navigation Tabs -->
-  <div class="flex flex-wrap items-center justify-between border-b border-slate-200 pb-3 gap-2">
+  <div class="flex flex-wrap items-center justify-between border-b pb-3 gap-2">
     <div
       class="flex flex-wrap items-center gap-2 w-full sm:w-auto"
       role="tablist"
@@ -19,8 +19,8 @@
         [attr.tabindex]="activeTab() === 'simulator' ? 0 : -1"
         (click)="activeTab.set('simulator')"
         (keydown)="onTabKeydown($event, 'simulator')"
-        class="min-h-11 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 flex-1 sm:flex-initial"
-        [class]="activeTab() === 'simulator' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'"
+        class="smp-tab min-h-11 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 flex-1 sm:flex-initial"
+        [class.smp-tab--active]="activeTab() === 'simulator'"
       >
         <span>📊 Simulador</span>
       </button>
@@ -35,8 +35,8 @@
         [attr.tabindex]="activeTab() === 'market' ? 0 : -1"
         (click)="activeTab.set('market')"
         (keydown)="onTabKeydown($event, 'market')"
-        class="min-h-11 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 flex-1 sm:flex-initial"
-        [class]="activeTab() === 'market' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'"
+        class="smp-tab min-h-11 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 flex-1 sm:flex-initial"
+        [class.smp-tab--active]="activeTab() === 'market'"
       >
         <span>📈 Observatorio La Guindalera</span>
         <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-400 text-slate-900">
@@ -45,7 +45,7 @@
       </button>
     </div>
 
-    <div class="text-[11px] text-slate-500 font-medium hidden sm:block">
+    <div class="text-[11px] smp-text-secondary font-medium hidden sm:block">
       La Guindalera • 100% Offline PWA • Cero Costes
     </div>
   </div>

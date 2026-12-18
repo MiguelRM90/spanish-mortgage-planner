@@ -1,20 +1,24 @@
-<div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+<div class="smp-card p-5 space-y-4">
   <!-- Header -->
-  <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+  <div class="flex items-center justify-between border-b smp-border-subtle pb-3">
     <div class="flex items-center gap-2">
       <div
-        [class]="'w-7 h-7 rounded-lg flex items-center justify-center font-bold text-sm ' + (results().netEquityCreated >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600')"
+        class="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-sm"
+        [class.smp-icon-box--success]="results().netEquityCreated >= 0"
+        [class.smp-icon-box--warning]="results().netEquityCreated < 0"
       >
         📈
       </div>
       <div>
-        <h3 class="text-sm font-bold text-slate-900">Plusvalía y Creación de Patrimonio (Equity)</h3>
-        <p class="text-xs text-slate-500">Rentabilidad patrimonial de la compra + reforma en La Guindalera</p>
+        <h3 class="text-sm font-bold smp-text-primary">Plusvalía y Creación de Patrimonio (Equity)</h3>
+        <p class="text-xs smp-text-secondary">Rentabilidad patrimonial de la compra + reforma en La Guindalera</p>
       </div>
     </div>
 
     <span
-      [class]="'text-xs font-bold px-2.5 py-1 rounded-full border ' + (results().netEquityCreated >= 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200')"
+      class="text-xs font-bold px-2.5 py-1 rounded-full"
+      [class.smp-pill--success]="results().netEquityCreated >= 0"
+      [class.smp-pill--warning]="results().netEquityCreated < 0"
     >
       {{ results().netEquityCreated >= 0 ? '✓ PLUSVALÍA POSITIVA' : '⚠️ RIESGO SOBRECOSTE' }}
     </span>
@@ -23,49 +27,55 @@
   <!-- Main Numbers Comparison -->
   <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
     <!-- 1. Coste Total Invertido -->
-    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-      <span class="text-[11px] font-semibold text-slate-500 block uppercase tracking-wider">
+    <div class="p-3.5 rounded-xl smp-panel-subtle space-y-1">
+      <span class="text-[11px] font-semibold smp-text-secondary block uppercase tracking-wider">
         1. Coste Total Invertido
       </span>
-      <div class="text-lg font-bold text-slate-900">
+      <div class="text-lg font-bold smp-text-primary">
         {{ results().totalProjectCost | currencyFormat }}
       </div>
-      <div class="text-[10px] text-slate-500 leading-tight">
+      <div class="text-[10px] smp-text-secondary leading-tight">
         Compra ({{ scenario().inputs.purchasePrice | currencyFormat }}) + Gastos ({{ results().totalPurchaseExpenses | currencyFormat }}) + Obra ({{ results().renovationResults.totalRenovationCost | currencyFormat }})
       </div>
     </div>
 
     <!-- 2. Valor Mercado Terminado -->
-    <div class="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-100 space-y-1">
-      <span class="text-[11px] font-semibold text-indigo-700 block uppercase tracking-wider">
+    <div class="p-3.5 rounded-xl smp-tint--brand space-y-1">
+      <span class="text-[11px] font-semibold smp-text-brand block uppercase tracking-wider">
         2. Valor Terminado
       </span>
-      <div class="text-lg font-bold text-indigo-950">
+      <div class="text-lg font-bold smp-text-brand-strong">
         {{ results().projectedMarketValue | currencyFormat }}
       </div>
-      <div class="text-[10px] text-indigo-600 leading-tight">
+      <div class="text-[10px] smp-text-brand leading-tight">
         {{ scenario().inputs.builtSquareMeters || 120 }} m² × {{ scenario().inputs.projectedMarketValuePerSqMeter || 7300 | currencyFormat }}/m² en La Guindalera
       </div>
     </div>
 
     <!-- 3. Plusvalía Neta / Equity -->
     <div
-      [class]="'p-3.5 rounded-xl border space-y-1 ' + (results().netEquityCreated >= 0 ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200')"
+      class="p-3.5 rounded-xl space-y-1"
+      [class.smp-tint--success]="results().netEquityCreated >= 0"
+      [class.smp-tint--danger]="results().netEquityCreated < 0"
     >
       <span
-        [class]="'text-[11px] font-semibold block uppercase tracking-wider ' + (results().netEquityCreated >= 0 ? 'text-emerald-700' : 'text-rose-700')"
+        class="text-[11px] font-semibold block uppercase tracking-wider"
+        [class.smp-text-success]="results().netEquityCreated >= 0"
+        [class.smp-text-danger]="results().netEquityCreated < 0"
       >
         3. Plusvalía Neta Latente
       </span>
       <div
-        [class]="'text-lg font-extrabold flex items-center gap-1.5 ' + (results().netEquityCreated >= 0 ? 'text-emerald-800' : 'text-rose-800')"
+        class="text-lg font-extrabold flex items-center gap-1.5"
+        [class.smp-text-success-strong]="results().netEquityCreated >= 0"
+        [class.smp-text-danger-strong]="results().netEquityCreated < 0"
       >
         <span>{{ results().netEquityCreated >= 0 ? '+' : '' }}{{ results().netEquityCreated | currencyFormat }}</span>
-        <span class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-white/80 border">
+        <span class="text-xs font-bold px-1.5 py-0.5 rounded-md smp-equity-chip">
           {{ results().equityPercentage >= 0 ? '+' : '' }}{{ results().equityPercentage | number:'1.1-1' }}%
         </span>
       </div>
-      <div class="text-[10px] text-slate-600 leading-tight">
+      <div class="text-[10px] smp-text-secondary leading-tight">
         Margen de seguridad patrimonial creado desde el día de finalización
       </div>
     </div>
@@ -73,16 +83,16 @@
 
   <!-- Barra visual de relación Coste vs Valor -->
   <div class="space-y-1.5 pt-1">
-    <div class="flex items-center justify-between text-xs text-slate-600">
+    <div class="flex items-center justify-between text-xs smp-text-secondary">
       <span>Relación Inversión vs. Valoración proyectada</span>
-      <span class="font-semibold text-slate-800">
+      <span class="font-semibold smp-text-primary">
         {{ results().totalProjectCost | currencyFormat }} de {{ results().projectedMarketValue | currencyFormat }}
       </span>
     </div>
     <div
       role="img"
       [attr.aria-label]="'Inversión total: ' + (results().totalProjectCost | currencyFormat) + ' frente a valoración proyectada: ' + (results().projectedMarketValue | currencyFormat)"
-      class="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex"
+      class="w-full h-3 smp-progress-track rounded-full overflow-hidden flex"
     >
       <div
         [style.width.%]="costBarPercentage()"
@@ -93,7 +103,10 @@
 
   <!-- Diagnóstico y Recomendación de Compra -->
   <div
-    [class]="'p-3 rounded-xl border text-xs leading-relaxed ' + (results().netEquityCreated >= 0 ? 'bg-emerald-50/30 border-emerald-200/70 text-slate-700' : 'bg-amber-50/40 border-amber-200 text-amber-900')"
+    class="p-3 rounded-xl text-xs leading-relaxed"
+    [class.smp-tint--success]="results().netEquityCreated >= 0"
+    [class.smp-tint--warning]="results().netEquityCreated < 0"
+    [class.smp-text-warning-strong]="results().netEquityCreated < 0"
   >
     @if (results().netEquityCreated >= 0) {
       <p>

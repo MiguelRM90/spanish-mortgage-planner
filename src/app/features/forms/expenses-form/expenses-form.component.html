@@ -1,4 +1,4 @@
-<div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+<div class="smp-card p-5 space-y-4">
   <button
     type="button"
     class="smp-card-header-toggle"
@@ -7,17 +7,17 @@
     aria-controls="form-panel-expenses"
   >
     <div class="flex items-center gap-2 min-w-0">
-      <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-sm shrink-0">
+      <div class="w-7 h-7 rounded-lg smp-icon-box--warning flex items-center justify-center font-bold text-sm shrink-0">
         2
       </div>
       <div class="min-w-0">
-        <h2 class="text-sm font-bold text-slate-900">Gastos e Impuestos de Compraventa</h2>
-        <p class="text-xs text-slate-500">ITP de Madrid (6% o 4%) y aranceles notariales y registrales</p>
+        <h2 class="text-sm font-bold smp-text-primary">Gastos e Impuestos de Compraventa</h2>
+        <p class="text-xs smp-text-secondary">ITP de Madrid (6% o 4%) y aranceles notariales y registrales</p>
       </div>
     </div>
 
     <div class="smp-card-header-toggle__meta">
-      <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200/60 tabular-nums">
+      <span class="text-xs font-bold smp-pill--warning px-2.5 py-1 rounded-full tabular-nums">
         {{ results().totalPurchaseExpenses | currencyFormat }}
       </span>
       <svg
@@ -36,14 +36,14 @@
     </div>
   </button>
 
-  <div id="form-panel-expenses" [hidden]="!isExpanded()" class="space-y-4 pt-3 border-t border-slate-100">
+  <div id="form-panel-expenses" [hidden]="!isExpanded()" class="space-y-4 pt-3 border-t smp-border-subtle">
     <!-- ITP (Comunidad de Madrid) -->
     <div class="space-y-1.5">
       <div class="flex items-center justify-between gap-2">
-        <span id="smp-itp-rate-label" class="text-xs font-semibold text-slate-700">
+        <span id="smp-itp-rate-label" class="text-xs font-semibold smp-text-secondary">
           ITP (Impuesto Transmisiones Patrimoniales)
         </span>
-        <span class="text-xs font-bold text-slate-800 tabular-nums whitespace-nowrap">
+        <span class="text-xs font-bold smp-text-primary tabular-nums whitespace-nowrap">
           {{ results().itpAmount | currencyFormat }} ({{ inputs().itpRate }}%)
         </span>
       </div>
@@ -54,8 +54,8 @@
           type="button"
           (click)="onFieldChange('itpRate', 6.0)"
           [attr.aria-pressed]="inputs().itpRate === 6.0"
-          class="min-h-11 px-3 py-2.5 text-xs font-semibold rounded-lg border text-left transition-colors flex items-center justify-between gap-1"
-          [class]="inputs().itpRate === 6.0 ? 'bg-indigo-50 border-indigo-400 text-indigo-700' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'"
+          class="smp-choice-card min-h-11 px-3 py-2.5 text-xs font-semibold rounded-lg text-left transition-colors flex items-center justify-between gap-1"
+          [class.smp-choice-card--brand]="inputs().itpRate === 6.0"
         >
           <span>Madrid General</span>
           <span class="font-bold">6%</span>
@@ -64,8 +64,8 @@
           type="button"
           (click)="onFieldChange('itpRate', 4.0)"
           [attr.aria-pressed]="inputs().itpRate === 4.0"
-          class="min-h-11 px-3 py-2.5 text-xs font-semibold rounded-lg border text-left transition-colors flex items-center justify-between gap-1"
-          [class]="inputs().itpRate === 4.0 ? 'bg-indigo-50 border-indigo-400 text-indigo-700' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'"
+          class="smp-choice-card min-h-11 px-3 py-2.5 text-xs font-semibold rounded-lg text-left transition-colors flex items-center justify-between gap-1"
+          [class.smp-choice-card--brand]="inputs().itpRate === 4.0"
         >
           <span>Reducido / Fam. Num.</span>
           <span class="font-bold">4%</span>
@@ -77,7 +77,7 @@
     <div class="grid grid-cols-2 gap-3 pt-1">
       <!-- Notaría -->
       <div class="space-y-1">
-        <label for="smp-fee-notary" class="text-[11px] font-semibold text-slate-600 block">Notaría (€)</label>
+        <label for="smp-fee-notary" class="text-[11px] font-semibold smp-text-secondary block">Notaría (€)</label>
         <input
           id="smp-fee-notary"
           type="number"
@@ -90,13 +90,13 @@
           (keydown.enter)="onFeeEnter('notaryFee', $event)"
           min="0"
           step="50"
-          class="w-full min-h-11 px-3 text-base sm:text-sm font-semibold text-slate-800 bg-white border border-slate-200 rounded-lg tabular-nums focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+          class="pwa-input min-h-11 text-base sm:text-sm font-semibold tabular-nums"
         />
       </div>
 
       <!-- Registro de la Propiedad -->
       <div class="space-y-1">
-        <label for="smp-fee-registry" class="text-[11px] font-semibold text-slate-600 block">Registro Propiedad (€)</label>
+        <label for="smp-fee-registry" class="text-[11px] font-semibold smp-text-secondary block">Registro Propiedad (€)</label>
         <input
           id="smp-fee-registry"
           type="number"
@@ -109,13 +109,13 @@
           (keydown.enter)="onFeeEnter('registryFee', $event)"
           min="0"
           step="50"
-          class="w-full min-h-11 px-3 text-base sm:text-sm font-semibold text-slate-800 bg-white border border-slate-200 rounded-lg tabular-nums focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+          class="pwa-input min-h-11 text-base sm:text-sm font-semibold tabular-nums"
         />
       </div>
 
       <!-- Gestoría Bancaria -->
       <div class="space-y-1">
-        <label for="smp-fee-management" class="text-[11px] font-semibold text-slate-600 block">Gestoría (€)</label>
+        <label for="smp-fee-management" class="text-[11px] font-semibold smp-text-secondary block">Gestoría (€)</label>
         <input
           id="smp-fee-management"
           type="number"
@@ -128,13 +128,13 @@
           (keydown.enter)="onFeeEnter('managementFee', $event)"
           min="0"
           step="50"
-          class="w-full min-h-11 px-3 text-base sm:text-sm font-semibold text-slate-800 bg-white border border-slate-200 rounded-lg tabular-nums focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+          class="pwa-input min-h-11 text-base sm:text-sm font-semibold tabular-nums"
         />
       </div>
 
       <!-- Tasación Oficial -->
       <div class="space-y-1">
-        <label for="smp-fee-appraisal" class="text-[11px] font-semibold text-slate-600 block">Tasación oficial (€)</label>
+        <label for="smp-fee-appraisal" class="text-[11px] font-semibold smp-text-secondary block">Tasación oficial (€)</label>
         <input
           id="smp-fee-appraisal"
           type="number"
@@ -147,18 +147,18 @@
           (keydown.enter)="onFeeEnter('appraisalFee', $event)"
           min="0"
           step="50"
-          class="w-full min-h-11 px-3 text-base sm:text-sm font-semibold text-slate-800 bg-white border border-slate-200 rounded-lg tabular-nums focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+          class="pwa-input min-h-11 text-base sm:text-sm font-semibold tabular-nums"
         />
       </div>
     </div>
 
     <!-- Resumen Reforma vinculada al bloque 3 -->
-    <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl">
+    <div class="pt-2 border-t smp-border-subtle flex items-center justify-between gap-2 text-xs smp-text-secondary smp-panel-subtle p-2.5 rounded-xl">
       <span class="flex items-center gap-1.5">
         <span>🔨 Reforma estimada (Bloque 3):</span>
-        <span class="font-bold text-slate-800 tabular-nums">{{ results().renovationResults.totalRenovationCost | currencyFormat }}</span>
+        <span class="font-bold smp-text-primary tabular-nums">{{ results().renovationResults.totalRenovationCost | currencyFormat }}</span>
       </span>
-      <span class="text-[11px] text-indigo-600 font-semibold hidden sm:inline">Configurable en Bloque 3 ↓</span>
+      <span class="text-[11px] smp-text-brand font-semibold hidden sm:inline">Configurable en Bloque 3 ↓</span>
     </div>
   </div>
 </div>

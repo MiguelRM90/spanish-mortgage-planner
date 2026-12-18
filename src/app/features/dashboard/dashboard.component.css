@@ -8,11 +8,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.625rem;
-  background-color: rgba(255, 255, 255, 0.96);
+  background-color: var(--smp-glass-bg);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border-top: 1px solid var(--color-slate-200);
-  box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+  border-top: 1px solid var(--pwa-border);
+  box-shadow: var(--smp-glass-shadow);
   padding: 0.5rem max(0.75rem, env(safe-area-inset-right, 0px))
     max(0.625rem, env(safe-area-inset-bottom, 0px))
     max(0.75rem, env(safe-area-inset-left, 0px));
@@ -37,14 +37,14 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--color-slate-500);
+  color: var(--pwa-text-secondary);
   line-height: 1.1;
 }
 
 .smp-mobile-summary__value {
   font-size: 0.875rem;
   font-weight: 800;
-  color: var(--color-slate-900);
+  color: var(--pwa-text-primary);
   line-height: 1.25;
   white-space: nowrap;
 }
@@ -52,7 +52,7 @@
 .smp-mobile-summary__unit {
   font-size: 0.6875rem;
   font-weight: 500;
-  color: var(--color-slate-500);
+  color: var(--pwa-text-secondary);
 }
 
 .smp-mobile-summary__status {
@@ -77,28 +77,28 @@
 }
 
 .smp-mobile-summary__pill--ok {
-  background-color: var(--color-emerald-50);
-  color: var(--color-emerald-700);
-  border: 1px solid var(--color-emerald-200);
+  background-color: var(--pwa-success-soft);
+  color: var(--pwa-success-text);
+  border: 1px solid var(--smp-success-border);
 }
 
 .smp-mobile-summary__pill--warn {
-  background-color: var(--color-amber-50);
-  color: var(--color-amber-800);
-  border: 1px solid var(--color-amber-200);
+  background-color: var(--pwa-warning-soft);
+  color: var(--pwa-warning-text);
+  border: 1px solid var(--smp-warning-border);
 }
 
 .smp-mobile-summary__pill--danger {
-  background-color: var(--color-rose-50);
-  color: var(--color-rose-700);
-  border: 1px solid var(--color-rose-200);
+  background-color: var(--pwa-danger-soft);
+  color: var(--pwa-danger-text);
+  border: 1px solid var(--smp-danger-border);
 }
 
 .smp-mobile-summary__btn {
   min-height: 2.75rem;
   padding: 0.5rem 0.875rem;
   border-radius: 0.75rem;
-  background-color: var(--color-indigo-600);
+  background-color: var(--pwa-brand-500);
   color: #ffffff;
   font-size: 0.75rem;
   font-weight: 700;
@@ -109,11 +109,11 @@
 }
 
 .smp-mobile-summary__btn:hover {
-  background-color: var(--color-indigo-700);
+  background-color: var(--pwa-brand-600);
 }
 
 .smp-mobile-summary__btn:focus-visible {
-  outline: 2px solid var(--color-indigo-600);
+  outline: 2px solid var(--pwa-brand-500);
   outline-offset: 2px;
 }
 

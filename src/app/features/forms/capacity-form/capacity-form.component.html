@@ -1,4 +1,4 @@
-<div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+<div class="smp-card p-5 space-y-4">
   <button
     type="button"
     class="smp-card-header-toggle"
@@ -7,18 +7,18 @@
     aria-controls="form-panel-capacity"
   >
     <div class="flex items-center gap-2 min-w-0">
-      <div class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm shrink-0">
+      <div class="w-7 h-7 rounded-lg smp-icon-box--info flex items-center justify-center font-bold text-sm shrink-0">
         4
       </div>
       <div class="min-w-0">
-        <h2 class="text-sm font-bold text-slate-900">Liquidez y Capacidad Familiar</h2>
-        <p class="text-xs text-slate-500">Ahorros disponibles e ingresos netos familiares</p>
+        <h2 class="text-sm font-bold smp-text-primary">Liquidez y Capacidad Familiar</h2>
+        <p class="text-xs smp-text-secondary">Ahorros disponibles e ingresos netos familiares</p>
       </div>
     </div>
 
     <div class="smp-card-header-toggle__meta">
       @if (!isExpanded()) {
-        <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-indigo-200/60 tabular-nums">
+        <span class="text-xs font-bold smp-pill--info px-2.5 py-1 rounded-full tabular-nums">
           Ahorro: {{ inputs().availableSavings | currencyFormat }}
         </span>
       }
@@ -38,7 +38,7 @@
     </div>
   </button>
 
-  <div id="form-panel-capacity" [hidden]="!isExpanded()" class="space-y-4 pt-3 border-t border-slate-100">
+  <div id="form-panel-capacity" [hidden]="!isExpanded()" class="space-y-4 pt-3 border-t smp-border-subtle">
     <!-- Dinero ahorrado disponible -->
     <app-numeric-slider-input
       label="Dinero ahorrado disponible (Colchón y entrada)"
@@ -66,16 +66,16 @@
     />
 
     <!-- Breakdown pills -->
-    <div class="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+    <div class="grid grid-cols-2 gap-2.5 p-3 rounded-xl smp-panel-subtle text-xs">
       <div>
-        <span class="text-slate-500 block text-[11px]">Ingreso neto mensual (anual/12):</span>
-        <span class="font-bold text-slate-900 text-sm tabular-nums">
+        <span class="smp-text-secondary block text-[11px]">Ingreso neto mensual (anual/12):</span>
+        <span class="font-bold smp-text-primary text-sm tabular-nums">
           {{ results().monthlyNetIncome | currencyFormat }} / mes
         </span>
       </div>
       <div>
-        <span class="text-slate-500 block text-[11px]">Límite endeudamiento (35%):</span>
-        <span class="font-bold text-emerald-700 text-sm tabular-nums">
+        <span class="smp-text-secondary block text-[11px]">Límite endeudamiento (35%):</span>
+        <span class="font-bold smp-text-success text-sm tabular-nums">
           {{ results().recommendedDebtLimit | currencyFormat }} / mes
         </span>
       </div>

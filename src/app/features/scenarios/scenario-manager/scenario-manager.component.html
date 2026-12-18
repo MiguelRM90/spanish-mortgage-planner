@@ -1,4 +1,4 @@
-<div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs mb-6">
+<div class="smp-card p-4 mb-6">
   <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
     <!-- Scenarios Tabs / Pills -->
     <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
@@ -7,15 +7,15 @@
           type="button"
           (click)="scenarioService.selectScenario(item.id)"
           [attr.aria-pressed]="item.id === activeId()"
-          class="min-h-11 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border shrink-0"
-          [class]="item.id === activeId() ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm shadow-indigo-600/30' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'"
+          class="smp-scenario-pill min-h-11 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border shrink-0"
+          [class.smp-scenario-pill--active]="item.id === activeId()"
         >
           <span>{{ item.name }}</span>
           <span
-            class="px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums"
-            [class]="item.id === activeId() ? 'bg-white/20 text-white' : 'bg-slate-200/70 text-slate-600'"
+            class="smp-scenario-pill__amount px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums"
+            [class.smp-scenario-pill__amount--active]="item.id === activeId()"
           >
-            {{ item.results?.monthlyPayment | currencyFormat }}
+            {{ item.results.monthlyPayment | currencyFormat }}
           </span>
         </button>
       }
@@ -24,7 +24,7 @@
       <button
         type="button"
         (click)="addNewScenario()"
-        class="min-h-11 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-600 border border-indigo-200/60 transition-colors whitespace-nowrap shrink-0"
+        class="smp-action-btn smp-action-btn--brand min-h-11 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
         aria-label="Crear un nuevo escenario de compra"
       >
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
@@ -35,7 +35,7 @@
     </div>
 
     <!-- Scenario Actions (Rename, Duplicate, Delete) -->
-    <div class="flex flex-wrap items-center gap-1.5 shrink-0 border-t md:border-t-0 pt-2 md:pt-0 border-slate-100">
+    <div class="flex flex-wrap items-center gap-1.5 shrink-0 border-t md:border-t-0 pt-2 md:pt-0 smp-border-subtle">
       @if (isRenaming()) {
         <div class="flex items-center gap-1.5 w-full sm:w-auto">
           <input
@@ -44,14 +44,14 @@
             enterkeyhint="done"
             (keydown.enter)="saveRename()"
             aria-label="Nuevo nombre del escenario"
-            class="min-h-11 flex-1 sm:w-auto px-3 text-base sm:text-xs font-medium border border-indigo-400 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+            class="pwa-input min-h-11 flex-1 sm:w-auto text-base sm:text-xs font-medium"
             placeholder="Nombre del piso..."
           />
           <button
             type="button"
             (click)="saveRename()"
             aria-label="Guardar nombre"
-            class="min-h-11 min-w-11 px-3 py-2 bg-indigo-600 text-white rounded-lg text-xs font-bold inline-flex items-center justify-center"
+            class="pwa-btn pwa-btn--primary min-h-11 min-w-11 px-3 py-2 rounded-lg text-xs font-bold inline-flex items-center justify-center"
           >
             ✓
           </button>
@@ -59,7 +59,7 @@
             type="button"
             (click)="isRenaming.set(false)"
             aria-label="Cancelar renombrado"
-            class="min-h-11 min-w-11 px-3 py-2 bg-slate-200 text-slate-700 rounded-lg text-xs font-bold inline-flex items-center justify-center"
+            class="smp-action-btn min-h-11 min-w-11 px-3 py-2 rounded-lg text-xs font-bold inline-flex items-center justify-center"
           >
             ✕
           </button>
@@ -68,7 +68,7 @@
         <button
           type="button"
           (click)="startRename()"
-          class="min-h-11 px-3 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors inline-flex items-center gap-1"
+          class="smp-action-btn min-h-11 px-3 py-2 text-xs font-medium rounded-lg transition-colors inline-flex items-center gap-1"
         >
           <span aria-hidden="true">✏️</span>
           <span>Renombrar</span>
@@ -78,7 +78,7 @@
       <button
         type="button"
         (click)="duplicateCurrent()"
-        class="min-h-11 px-3 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors inline-flex items-center gap-1"
+        class="smp-action-btn min-h-11 px-3 py-2 text-xs font-medium rounded-lg transition-colors inline-flex items-center gap-1"
       >
         <span aria-hidden="true">📋</span>
         <span>Duplicar</span>
@@ -89,7 +89,7 @@
           type="button"
           (click)="deleteCurrent()"
           aria-label="Eliminar este escenario"
-          class="min-h-11 min-w-11 px-3 py-2 text-xs font-medium text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors inline-flex items-center justify-center"
+          class="smp-action-btn smp-action-btn--danger min-h-11 min-w-11 px-3 py-2 text-xs font-medium rounded-lg transition-colors inline-flex items-center justify-center"
         >
           <span aria-hidden="true">🗑️</span>
         </button>
@@ -101,7 +101,7 @@
         (click)="toggleBackupMenu()"
         [attr.aria-expanded]="showBackupMenu()"
         aria-label="Copias de seguridad y opciones"
-        class="min-h-11 min-w-11 px-3 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors inline-flex items-center justify-center"
+        class="smp-action-btn min-h-11 min-w-11 px-3 py-2 text-xs font-medium rounded-lg transition-colors inline-flex items-center justify-center"
       >
         <span aria-hidden="true">⚙️</span>
       </button>
@@ -110,16 +110,16 @@
 
   <!-- Backup options bar -->
   @if (showBackupMenu()) {
-    <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
+    <div class="mt-3 pt-3 border-t smp-border-subtle flex flex-wrap items-center gap-2 text-xs">
       <button
         type="button"
         (click)="exportData()"
-        class="min-h-11 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg inline-flex items-center gap-1.5"
+        class="smp-action-btn min-h-11 px-3 py-2 font-medium rounded-lg inline-flex items-center gap-1.5"
       >
         <span aria-hidden="true">📥</span>
         <span>Exportar escenarios (JSON)</span>
       </button>
-      <label class="min-h-11 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg cursor-pointer inline-flex items-center gap-1.5">
+      <label class="smp-action-btn min-h-11 px-3 py-2 font-medium rounded-lg cursor-pointer inline-flex items-center gap-1.5">
         <span aria-hidden="true">📤</span>
         <span>Importar escenarios (JSON)</span>
         <input type="file" accept=".json" (change)="onFileImport($event)" class="hidden" />
@@ -127,7 +127,7 @@
       <button
         type="button"
         (click)="resetAll()"
-        class="min-h-11 px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 font-medium rounded-lg inline-flex items-center gap-1.5 sm:ml-auto"
+        class="smp-action-btn smp-action-btn--warning min-h-11 px-3 py-2 font-medium rounded-lg inline-flex items-center gap-1.5 sm:ml-auto"
       >
         <span aria-hidden="true">🔄</span>
         <span>Restablecer a valores iniciales</span>
@@ -144,11 +144,11 @@
   (close)="closeConfirmModal()"
 >
   @if (confirmModalMode() === 'delete') {
-    <p class="text-sm text-slate-700 m-0">
-      ¿Estás seguro de eliminar el escenario <strong>"{{ activeScenario().name }}"</strong>?
+    <p class="text-sm smp-text-secondary m-0">
+      ¿Estás seguro de eliminar el escenario <strong class="smp-text-primary">"{{ activeScenario().name }}"</strong>?
     </p>
   } @else {
-    <p class="text-sm text-slate-700 m-0">
+    <p class="text-sm smp-text-secondary m-0">
       ¿Deseas restaurar los dos escenarios predeterminados (Piso A y Piso B)? Se perderán los cambios actuales.
     </p>
   }

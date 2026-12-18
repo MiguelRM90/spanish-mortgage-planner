@@ -1,0 +1,4 @@
+/* Scenario manager touch-scroll & focus styles */
+:host {
+  display: block;
+}

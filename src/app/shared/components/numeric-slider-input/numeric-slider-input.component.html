@@ -1,14 +1,76 @@
-<pwa-numeric-slider
-  [label]="label()"
-  [value]="value()"
-  [min]="min()"
-  [max]="max()"
-  [step]="step()"
-  [unit]="unit()"
-  [prefix]="prefix()"
-  [suffix]="suffix()"
-  [hint]="hint()"
-  [showSlider]="showSlider()"
-  (valueChange)="valueChange.emit($event)"
-/>
+<div class="pwa-input-group">
+  <div class="smp-numeric__top">
+    <div class="smp-numeric__label-wrap">
+      <label class="pwa-label" [for]="inputId">{{ label() }}</label>
+      @if (hint()) {
+        <button
+          type="button"
+          class="smp-numeric__hint-btn"
+          (click)="toggleHint()"
+          [attr.aria-expanded]="isHintOpen()"
+          [attr.aria-controls]="hintId"
+          [attr.aria-label]="'Mostrar ayuda sobre ' + label()"
+        >
+          <span aria-hidden="true">ℹ️</span>
+        </button>
+      }
+    </div>
+    <span class="smp-numeric__formatted-value">
+      {{ formattedDisplay() }}
+    </span>
+  </div>
 
+  @if (hint() && isHintOpen()) {
+    <p [id]="hintId" class="smp-numeric__hint-text">
+      {{ hint() }}
+    </p>
+  }
+
+  <div class="smp-numeric__input-wrapper">
+    @if (prefix()) {
+      <span class="smp-numeric__affix smp-numeric__affix--prefix" aria-hidden="true">{{ prefix() }}</span>
+    }
+
+    <input
+      [id]="inputId"
+      type="number"
+      class="pwa-input smp-numeric__input"
+      [class.smp-numeric__input--with-prefix]="!!prefix()"
+      [class.smp-numeric__input--with-suffix]="!!suffix()"
+      [min]="min()"
+      [max]="max()"
+      [step]="step()"
+      [attr.inputmode]="resolvedInputMode()"
+      enterkeyhint="done"
+      [attr.aria-describedby]="hint() && isHintOpen() ? hintId : null"
+      [value]="isFocused() ? draftValue() : value()"
+      (focus)="onInputFocus($event)"
+      (input)="onNumberInput($event)"
+      (blur)="commitDraft()"
+      (keydown.enter)="onEnterKey($event)"
+    />
+
+    @if (suffix()) {
+      <span class="smp-numeric__affix smp-numeric__affix--suffix" aria-hidden="true">{{ suffix() }}</span>
+    }
+  </div>
+
+  @if (showSlider()) {
+    <div class="smp-numeric__slider-row">
+      <input
+        type="range"
+        class="smp-numeric__range"
+        [min]="min()"
+        [max]="max()"
+        [step]="step()"
+        [value]="value()"
+        [attr.aria-label]="label() + ' (control deslizante)'"
+        (input)="onSliderInput($event)"
+      />
+      <div class="smp-numeric__min-max">
+        <span>{{ minDisplay() }}</span>
+        <span>{{ maxDisplay() }}</span>
+      </div>
+    </div>
+  }
+</div>

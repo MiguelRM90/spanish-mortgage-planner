@@ -111,8 +111,13 @@
     </div>
 
     <!-- SVG Line Chart -->
-    <div class="w-full overflow-x-auto">
-      <div class="min-w-[650px] h-64 relative">
+    <div
+      tabindex="0"
+      role="region"
+      aria-label="Evolución histórica trimestral de precios por metro cuadrado en La Guindalera"
+      class="smp-chart-scroll w-full"
+    >
+      <div class="smp-chart-inner h-64 relative">
         <svg viewBox="0 0 700 240" class="w-full h-full overflow-visible">
           <defs>
             <linearGradient id="spreadArea" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -160,6 +165,9 @@
         </svg>
       </div>
     </div>
+    <p class="text-[11px] text-slate-400 sm:hidden text-center">
+      ← Desliza el gráfico para explorar 2022–2026 →
+    </p>
     <p class="text-[11px] text-slate-500 text-center">
       La franja sombreada representa el <strong>descuento medio de negociación</strong> obtenido entre el anuncio publicado y la escritura notarial en Guindalera.
     </p>
@@ -231,7 +239,7 @@
         <button
           type="button"
           (click)="applyOfferToActiveScenario()"
-          class="w-full mt-2 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white rounded-xl font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-2"
+          class="w-full min-h-11 mt-2 py-3 px-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white rounded-xl font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-2"
         >
           <span>Aplicar {{ offerCalculation().recommendedOffer | currencyFormat }} al Simulador Hipotecario</span>
           <span>→</span>

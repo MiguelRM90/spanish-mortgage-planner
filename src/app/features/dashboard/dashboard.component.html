@@ -4,13 +4,13 @@
 
   <!-- Navigation Tabs -->
   <div class="flex flex-wrap items-center justify-between border-b border-slate-200 pb-3 gap-2">
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
       <!-- Tab 1: Simulator -->
       <button
         type="button"
         (click)="activeTab.set('simulator')"
-        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5"
-        [ngClass]="activeTab() === 'simulator' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'"
+        class="min-h-11 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 flex-1 sm:flex-initial"
+        [class]="activeTab() === 'simulator' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'"
       >
         <span>📊 Simulador</span>
       </button>
@@ -19,35 +19,12 @@
       <button
         type="button"
         (click)="activeTab.set('market')"
-        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5"
-        [ngClass]="activeTab() === 'market' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'"
+        class="min-h-11 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 flex-1 sm:flex-initial"
+        [class]="activeTab() === 'market' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'"
       >
         <span>📈 Observatorio La Guindalera</span>
         <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-400 text-slate-900">
           REAL
-        </span>
-      </button>
-
-      <!-- Tab 3: Scouting Visits -->
-      <button
-        type="button"
-        (click)="activeTab.set('scouting')"
-        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5"
-        [ngClass]="activeTab() === 'scouting' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'"
-      >
-        <span>📋 Fichas de Visita</span>
-      </button>
-
-      <!-- Tab 4: Scenarios Comparison -->
-      <button
-        type="button"
-        (click)="activeTab.set('comparison')"
-        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5"
-        [ngClass]="activeTab() === 'comparison' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'"
-      >
-        <span>⚖️ Comparar Pisos</span>
-        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold" [ngClass]="activeTab() === 'comparison' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'">
-          {{ scenarioService.scenarios().length }}
         </span>
       </button>
     </div>
@@ -62,31 +39,73 @@
     <section>
       <h1 class="pwa-sr-only">Simulador Hipoteca y Reforma — Compra de Vivienda y Gastos</h1>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Left Column: Input Forms (5 cols on lg) -->
-      <div class="lg:col-span-5 space-y-5">
-        <app-property-form />
-        <app-expenses-form />
-        <app-renovation-form />
-        <app-capacity-form />
+        <!-- Left Column: Input Forms (5 cols on lg) -->
+        <div #simulatorInputs id="simulator-inputs" class="lg:col-span-5 space-y-5">
+          <app-property-form />
+          <app-expenses-form />
+          <app-renovation-form />
+          <app-capacity-form />
+        </div>
+
+        <!-- Right Column: Outputs, KPIs, Risk, Breakdown (7 cols on lg) -->
+        <div #simulatorResults id="simulator-results" class="lg:col-span-7 space-y-5">
+          <!-- 4 Main Financial KPI Cards -->
+          <app-kpi-cards />
+
+          <!-- Equity & Value Creation Projection in La Guindalera -->
+          <app-equity-projection />
+
+          <!-- Risk & Debt Assessment Gauge -->
+          <app-risk-assessment />
+
+          <!-- Visual Capital & Cost Breakdown -->
+          <app-capital-breakdown />
+
+          <!-- Amortization Table (French System) -->
+          <app-amortization-table />
+        </div>
       </div>
 
-      <!-- Right Column: Outputs, KPIs, Risk, Breakdown (7 cols on lg) -->
-      <div class="lg:col-span-7 space-y-5">
-        <!-- 4 Main Financial KPI Cards -->
-        <app-kpi-cards />
+      <!-- Sticky Mobile Live Summary Bar (< lg) -->
+      <div
+        class="smp-mobile-summary lg:hidden"
+        role="region"
+        aria-label="Resumen financiero en tiempo real"
+      >
+        <div class="smp-mobile-summary__metrics">
+          <div class="smp-mobile-summary__metric">
+            <span class="smp-mobile-summary__label">Cuota</span>
+            <span class="smp-mobile-summary__value tabular-nums">
+              {{ results().monthlyPayment | currencyFormat }}<span class="smp-mobile-summary__unit">/mes</span>
+            </span>
+          </div>
 
-        <!-- Equity & Value Creation Projection in La Guindalera -->
-        <app-equity-projection />
+          <div class="smp-mobile-summary__metric">
+            <span class="smp-mobile-summary__label">Cash necesario</span>
+            <span class="smp-mobile-summary__value tabular-nums">
+              {{ results().totalInitialCapitalNeeded | currencyFormat }}
+            </span>
+          </div>
 
-        <!-- Risk & Debt Assessment Gauge -->
-        <app-risk-assessment />
+          <div class="smp-mobile-summary__status">
+            <span
+              class="smp-mobile-summary__pill"
+              [class.smp-mobile-summary__pill--ok]="viabilitySummary().status === 'ok'"
+              [class.smp-mobile-summary__pill--warn]="viabilitySummary().status === 'warning'"
+              [class.smp-mobile-summary__pill--danger]="viabilitySummary().status === 'danger'"
+            >
+              {{ viabilitySummary().label }} · {{ results().debtToIncomeRatio | number:'1.0-0' }}%
+            </span>
+          </div>
+        </div>
 
-        <!-- Visual Capital & Cost Breakdown -->
-        <app-capital-breakdown />
-
-        <!-- Amortization Table (French System) -->
-        <app-amortization-table />
-      </div>
+        <button
+          type="button"
+          class="smp-mobile-summary__btn"
+          (click)="toggleMobileSection()"
+        >
+          {{ activeSection() === 'inputs' ? 'Ver análisis ↓' : '↑ Editar datos' }}
+        </button>
       </div>
     </section>
   }
@@ -95,18 +114,4 @@
   @if (activeTab() === 'market') {
     <app-market-observatory />
   }
-
-  <!-- Tab 3: Scouting Visits -->
-  @if (activeTab() === 'scouting') {
-    <app-property-scouting (navigateToSimulator)="activeTab.set('simulator')" />
-  }
-
-  <!-- Tab 4: Side-by-side Scenarios Comparison -->
-  @if (activeTab() === 'comparison') {
-    <section>
-      <h1 class="pwa-sr-only">Comparativa Directa de Pisos y Escenarios</h1>
-      <app-scenario-comparison />
-    </section>
-  }
 </div>
-

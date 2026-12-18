@@ -1,0 +1,91 @@
+.smp-amortization-wrap {
+  container-type: inline-size;
+  max-height: 26rem;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
+.smp-amortization-wrap:focus-visible {
+  outline: 2px solid var(--color-indigo-600);
+  outline-offset: 2px;
+}
+
+.smp-amortization-table {
+  --col-payment: 'Cuotas anuales';
+  --col-principal: 'Amortizado';
+  --col-interest: 'Intereses';
+  --col-balance: 'Saldo vivo';
+}
+
+@container (max-width: 579px) {
+  .smp-amortization-table,
+  .smp-amortization-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .smp-amortization-table thead {
+    display: none;
+  }
+
+  .smp-amortization-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .smp-amortization-table tbody td {
+    padding: 0;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .smp-amortization-table tbody td:nth-child(1) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    padding-bottom: 0.25rem;
+    margin-bottom: 0.125rem;
+    border-bottom: 1px solid var(--color-slate-100);
+    font-size: 0.8125rem;
+  }
+
+  .smp-amortization-table tbody td:nth-child(2)::before {
+    content: var(--col-payment);
+    font-size: 0.625rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-slate-400);
+  }
+
+  .smp-amortization-table tbody td:nth-child(3)::before {
+    content: var(--col-principal);
+    font-size: 0.625rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-slate-400);
+  }
+
+  .smp-amortization-table tbody td:nth-child(4)::before {
+    content: var(--col-interest);
+    font-size: 0.625rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-slate-400);
+  }
+
+  .smp-amortization-table tbody td:nth-child(5)::before {
+    content: var(--col-balance);
+    font-size: 0.625rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-slate-400);
+  }
+}

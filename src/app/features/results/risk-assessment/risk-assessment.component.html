@@ -16,21 +16,25 @@
     </div>
 
     <!-- Custom visual progress bar -->
-    <div class="relative w-full h-4 bg-slate-100 rounded-full overflow-hidden p-0.5 flex">
+    <div
+      role="img"
+      [attr.aria-label]="'Ratio de endeudamiento actual: ' + (results().debtToIncomeRatio | number:'1.1-2') + '%. Tope recomendado: 35%.'"
+      class="relative w-full h-4 bg-slate-100 rounded-full overflow-hidden p-0.5 flex"
+    >
       <!-- Safe zone: 0% to 35% of income -->
       <div class="h-full bg-emerald-400 rounded-l-full" style="width: 70%;"></div>
       <!-- Warning / Danger zone: >35% -->
       <div class="h-full bg-rose-400 rounded-r-full" style="width: 30%;"></div>
 
       <!-- Threshold marker at 35% (which is 70% of a 50% scale) -->
-      <div class="absolute top-0 bottom-0 left-[70%] w-0.5 bg-slate-800 z-10" title="Límite máximo recomendado: 35%"></div>
+      <div class="absolute top-0 bottom-0 left-[70%] w-0.5 bg-slate-800 z-10"></div>
     </div>
 
-    <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+    <div class="flex flex-wrap justify-between gap-x-2 gap-y-1 text-[10px] text-slate-400 font-medium">
       <span>0%</span>
-      <span class="text-emerald-700 font-semibold">Zona Recomendada (≤ 35%)</span>
+      <span class="text-emerald-700 font-semibold">≤ 35% Recomendada</span>
       <span class="font-bold text-slate-700">Tope 35%</span>
-      <span class="text-rose-700 font-semibold">Zona de Riesgo (&gt; 35%)</span>
+      <span class="text-rose-700 font-semibold">&gt; 35% Riesgo</span>
       <span>50%+</span>
     </div>
   </div>

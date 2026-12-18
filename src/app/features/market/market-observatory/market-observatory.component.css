@@ -1,0 +1,21 @@
+.smp-chart-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  border-radius: 0.5rem;
+}
+
+.smp-chart-scroll:focus-visible {
+  outline: 2px solid var(--color-indigo-600);
+  outline-offset: 2px;
+}
+
+.smp-chart-inner {
+  min-width: 520px;
+}
+
+@media (min-width: 640px) {
+  .smp-chart-inner {
+    min-width: 650px;
+  }
+}

@@ -1,5 +1,4 @@
-import { Component, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MarketDataService } from '../../../core/services/market-data.service';
 import { ScenarioService } from '../../../core/services/scenario.service';
@@ -9,8 +8,10 @@ import { NumericSliderInputComponent } from '../../../shared/components/numeric-
 @Component({
   selector: 'app-market-observatory',
   standalone: true,
-  imports: [CommonModule, FormsModule, CurrencyFormatPipe, NumericSliderInputComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, CurrencyFormatPipe, NumericSliderInputComponent],
   templateUrl: './market-observatory.component.html',
+  styleUrl: './market-observatory.component.css',
 })
 export class MarketObservatoryComponent {
   private readonly marketDataService = inject(MarketDataService);

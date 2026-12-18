@@ -1,5 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ScenarioService } from '../../../core/services/scenario.service';
 import { CurrencyFormatPipe } from '../../../shared/pipes/currency-format.pipe';
@@ -7,8 +6,10 @@ import { CurrencyFormatPipe } from '../../../shared/pipes/currency-format.pipe';
 @Component({
   selector: 'app-scenario-manager',
   standalone: true,
-  imports: [CommonModule, FormsModule, CurrencyFormatPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, CurrencyFormatPipe],
   templateUrl: './scenario-manager.component.html',
+  styleUrl: './scenario-manager.component.css',
 })
 export class ScenarioManagerComponent {
   public readonly scenarioService = inject(ScenarioService);

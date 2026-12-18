@@ -1,56 +1,84 @@
 <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
-  <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-    <div class="flex items-center gap-2">
-      <div class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm">
+  <button
+    type="button"
+    class="smp-card-header-toggle"
+    (click)="toggleExpanded()"
+    [attr.aria-expanded]="isExpanded()"
+    aria-controls="form-panel-capacity"
+  >
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm shrink-0">
         4
       </div>
-      <div>
+      <div class="min-w-0">
         <h2 class="text-sm font-bold text-slate-900">Liquidez y Capacidad Familiar</h2>
         <p class="text-xs text-slate-500">Ahorros disponibles e ingresos netos familiares</p>
       </div>
     </div>
-  </div>
 
-  <!-- Dinero ahorrado disponible -->
-  <app-numeric-slider-input
-    label="Dinero ahorrado disponible (Colchón y entrada)"
-    [value]="inputs().availableSavings"
-    [min]="0"
-    [max]="600000"
-    [step]="1000"
-    unit="€"
-    prefix="€"
-    hint="Total de fondos líquidos disponibles en cuentas corrientes, depósitos o fondos rescatables."
-    (valueChange)="onFieldChange('availableSavings', $event)"
-  />
-
-  <!-- Ingresos netos anuales -->
-  <app-numeric-slider-input
-    label="Ingresos netos anuales unidad familiar"
-    [value]="inputs().annualNetIncome"
-    [min]="12000"
-    [max]="300000"
-    [step]="1000"
-    unit="€"
-    prefix="€"
-    hint="Suma de nóminas netas o ingresos profesionales anuales después de IRPF y Seguridad Social."
-    (valueChange)="onFieldChange('annualNetIncome', $event)"
-  />
-
-  <!-- Breakdown pills -->
-  <div class="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
-    <div>
-      <span class="text-slate-500 block text-[11px]">Ingreso neto mensual (anual/12):</span>
-      <span class="font-bold text-slate-900 text-sm">
-        {{ results().monthlyNetIncome | currencyFormat }} / mes
-      </span>
+    <div class="smp-card-header-toggle__meta">
+      @if (!isExpanded()) {
+        <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-indigo-200/60 tabular-nums">
+          Ahorro: {{ inputs().availableSavings | currencyFormat }}
+        </span>
+      }
+      <svg
+        class="smp-chevron"
+        [class.smp-chevron--open]="isExpanded()"
+        viewBox="0 0 20 20"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path
+          fill-rule="evenodd"
+          d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+          clip-rule="evenodd"
+        />
+      </svg>
     </div>
-    <div>
-      <span class="text-slate-500 block text-[11px]">Límite endeudamiento (35%):</span>
-      <span class="font-bold text-emerald-700 text-sm">
-        {{ results().recommendedDebtLimit | currencyFormat }} / mes
-      </span>
+  </button>
+
+  <div id="form-panel-capacity" [hidden]="!isExpanded()" class="space-y-4 pt-3 border-t border-slate-100">
+    <!-- Dinero ahorrado disponible -->
+    <app-numeric-slider-input
+      label="Dinero ahorrado disponible (Colchón y entrada)"
+      [value]="inputs().availableSavings"
+      [min]="0"
+      [max]="600000"
+      [step]="1000"
+      unit="€"
+      prefix="€"
+      hint="Total de fondos líquidos disponibles en cuentas corrientes, depósitos o fondos rescatables."
+      (valueChange)="onFieldChange('availableSavings', $event)"
+    />
+
+    <!-- Ingresos netos anuales -->
+    <app-numeric-slider-input
+      label="Ingresos netos anuales unidad familiar"
+      [value]="inputs().annualNetIncome"
+      [min]="12000"
+      [max]="300000"
+      [step]="1000"
+      unit="€"
+      prefix="€"
+      hint="Suma de nóminas netas o ingresos profesionales anuales después de IRPF y Seguridad Social."
+      (valueChange)="onFieldChange('annualNetIncome', $event)"
+    />
+
+    <!-- Breakdown pills -->
+    <div class="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+      <div>
+        <span class="text-slate-500 block text-[11px]">Ingreso neto mensual (anual/12):</span>
+        <span class="font-bold text-slate-900 text-sm tabular-nums">
+          {{ results().monthlyNetIncome | currencyFormat }} / mes
+        </span>
+      </div>
+      <div>
+        <span class="text-slate-500 block text-[11px]">Límite endeudamiento (35%):</span>
+        <span class="font-bold text-emerald-700 text-sm tabular-nums">
+          {{ results().recommendedDebtLimit | currencyFormat }} / mes
+        </span>
+      </div>
     </div>
   </div>
 </div>
-

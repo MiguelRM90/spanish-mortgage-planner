@@ -1,13 +1,14 @@
-import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ScenarioService } from '../../../core/services/scenario.service';
 import { CurrencyFormatPipe } from '../../../shared/pipes/currency-format.pipe';
 
 @Component({
   selector: 'app-amortization-table',
   standalone: true,
-  imports: [CommonModule, CurrencyFormatPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CurrencyFormatPipe],
   templateUrl: './amortization-table.component.html',
+  styleUrl: './amortization-table.component.css',
 })
 export class AmortizationTableComponent {
   private readonly scenarioService = inject(ScenarioService);
@@ -20,4 +21,3 @@ export class AmortizationTableComponent {
     this.isExpanded.update((v) => !v);
   }
 }
-

@@ -1,13 +1,14 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ScenarioService } from '../../../core/services/scenario.service';
 import { CurrencyFormatPipe } from '../../../shared/pipes/currency-format.pipe';
 
 @Component({
   selector: 'app-capital-breakdown',
   standalone: true,
-  imports: [CommonModule, CurrencyFormatPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CurrencyFormatPipe],
   templateUrl: './capital-breakdown.component.html',
+  styleUrl: './capital-breakdown.component.css',
 })
 export class CapitalBreakdownComponent {
   private readonly scenarioService = inject(ScenarioService);
@@ -19,4 +20,3 @@ export class CapitalBreakdownComponent {
     return this.scenario().inputs;
   }
 }
-

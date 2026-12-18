@@ -96,12 +96,15 @@
         {{ results().totalProjectCost | currencyFormat }} de {{ results().projectedMarketValue | currencyFormat }}
       </span>
     </div>
-    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex">
+    <div
+      role="img"
+      [attr.aria-label]="'Inversión total: ' + (results().totalProjectCost | currencyFormat) + ' frente a valoración proyectada: ' + (results().projectedMarketValue | currencyFormat)"
+      class="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex"
+    >
       <div
         class="h-full transition-all duration-500"
         [style.width.%]="costBarPercentage()"
         [ngClass]="results().netEquityCreated >= 0 ? 'bg-emerald-500' : 'bg-rose-500'"
-        [title]="'Inversión: ' + (results().totalProjectCost | currencyFormat)"
       ></div>
     </div>
   </div>

@@ -4,4 +4,3 @@ export * from './mortgage-inputs.model';
 export * from './mortgage-results.model';
 export * from './renovation.model';
 export * from './scenario.model';
-export * from './scouting.model';

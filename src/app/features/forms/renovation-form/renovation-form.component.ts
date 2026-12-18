@@ -1,18 +1,25 @@
-import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ScenarioService } from '../../../core/services/scenario.service';
 import { NumericSliderInputComponent } from '../../../shared/components/numeric-slider-input/numeric-slider-input.component';
 import { CurrencyFormatPipe } from '../../../shared/pipes/currency-format.pipe';
 import {
   RenovationQuality,
   RENOVATION_QUALITY_PRESETS,
-  RenovationInputs,
 } from '../../../core/models/renovation.model';
+
+function isCompactMobileViewport(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(max-width: 767px)').matches
+  );
+}
 
 @Component({
   selector: 'app-renovation-form',
   standalone: true,
-  imports: [CommonModule, NumericSliderInputComponent, CurrencyFormatPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NumericSliderInputComponent, CurrencyFormatPipe],
   templateUrl: './renovation-form.component.html',
 })
 export class RenovationFormComponent {
@@ -20,7 +27,12 @@ export class RenovationFormComponent {
 
   public readonly scenario = this.scenarioService.activeScenario;
   public readonly results = this.scenarioService.activeResults;
+  public readonly isExpanded = signal<boolean>(!isCompactMobileViewport());
   public readonly showBreakdown = signal<boolean>(false);
+
+  public toggleExpanded(): void {
+    this.isExpanded.update((open) => !open);
+  }
 
   public inputs() {
     return this.scenario().inputs;

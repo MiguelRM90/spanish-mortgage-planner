@@ -12,7 +12,7 @@
       </div>
 
       <div class="flex items-baseline gap-1 my-1">
-        <span class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+        <span class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight tabular-nums">
           {{ results().monthlyPayment | currencyFormat:true }}
         </span>
         <span class="text-xs font-medium text-slate-500">/ mes</span>
@@ -47,7 +47,7 @@
       </div>
 
       <div class="flex items-baseline gap-1 my-1">
-        <span class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+        <span class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight tabular-nums">
           {{ results().totalInitialCapitalNeeded | currencyFormat }}
         </span>
       </div>
@@ -57,18 +57,18 @@
       </p>
     </div>
 
-    <div class="pt-3 mt-3 border-t border-slate-100 grid grid-cols-3 gap-1 text-[11px] text-slate-600 relative z-10">
-      <div>
+    <div class="pt-3 mt-3 border-t border-slate-100 grid grid-cols-3 gap-1.5 text-[11px] text-slate-600 relative z-10">
+      <div class="min-w-0">
         <span class="text-slate-400 block text-[10px]">Entrada:</span>
-        <span class="font-semibold text-slate-700">{{ results().downPayment | currencyFormat }}</span>
+        <span class="font-semibold text-slate-700 tabular-nums">{{ results().downPayment | currencyFormat }}</span>
       </div>
-      <div>
+      <div class="min-w-0">
         <span class="text-slate-400 block text-[10px]">Gastos:</span>
-        <span class="font-semibold text-slate-700">{{ results().totalPurchaseExpenses | currencyFormat }}</span>
+        <span class="font-semibold text-slate-700 tabular-nums">{{ results().totalPurchaseExpenses | currencyFormat }}</span>
       </div>
-      <div class="text-right">
+      <div class="min-w-0 text-right">
         <span class="text-slate-400 block text-[10px]">Reforma (cash):</span>
-        <span class="font-semibold text-slate-700">{{ results().unfinancedRenovationAmount | currencyFormat }}</span>
+        <span class="font-semibold text-slate-700 tabular-nums">{{ results().unfinancedRenovationAmount | currencyFormat }}</span>
       </div>
     </div>
   </div>
@@ -95,7 +95,7 @@
 
       <div class="flex items-baseline gap-1 my-1">
         <span
-          class="text-3xl sm:text-4xl font-black tracking-tight"
+          class="text-2xl sm:text-4xl font-black tracking-tight tabular-nums"
           [ngClass]="results().liquidityDifference >= 0 ? 'text-emerald-700' : 'text-rose-700'"
         >
           {{ results().liquidityDifference >= 0 ? '+' : '' }}{{ results().liquidityDifference | currencyFormat }}
@@ -137,7 +137,7 @@
       </div>
 
       <div class="flex items-baseline gap-1 my-1">
-        <span class="text-3xl sm:text-4xl font-black text-emerald-700 tracking-tight">
+        <span class="text-2xl sm:text-4xl font-black text-emerald-700 tracking-tight tabular-nums">
           {{ results().netDisposableIncome | currencyFormat:true }}
         </span>
         <span class="text-xs font-medium text-slate-500">/ mes</span>

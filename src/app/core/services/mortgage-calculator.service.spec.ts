@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { TestBed } from '@angular/core/testing';
 import { MortgageCalculatorService } from './mortgage-calculator.service';
 import { DEFAULT_MORTGAGE_INPUTS } from '../models/mortgage-inputs.model';
 
@@ -6,7 +7,8 @@ describe('MortgageCalculatorService', () => {
   let service: MortgageCalculatorService;
 
   beforeEach(() => {
-    service = new MortgageCalculatorService();
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(MortgageCalculatorService);
   });
 
   it('should correctly calculate baseline scenario with Madrid renovation model', () => {
@@ -140,5 +142,11 @@ describe('MortgageCalculatorService', () => {
     expect(yearlySummary[0].year).toBe(1);
     expect(yearlySummary[29].year).toBe(30);
     expect(yearlySummary[29].remainingBalance).toBe(0);
+  });
+
+  it('should compute French amortization monthly payment via calculateMonthlyPayment helper', () => {
+    expect(service.calculateMonthlyPayment(600000, 30, 2.5)).toBe(2370.73);
+    expect(service.calculateMonthlyPayment(600000, 30, 0)).toBeCloseTo(1666.67, 2);
+    expect(service.calculateMonthlyPayment(0, 30, 2.5)).toBe(0);
   });
 });

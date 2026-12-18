@@ -64,23 +64,30 @@ export class MarketDataService {
   /**
    * Calculates the recommended counter-offer based on the real negotiation discount in La Guindalera.
    */
-  public calculateRecommendedOffer(askingPrice: number, customDiscountPercent?: number): {
+  public calculateRecommendedOffer(
+    askingPrice: number,
+    customDiscountPercent?: number,
+    effectiveTaxRatePercent = 6.0
+  ): {
     askingPrice: number;
     discountPercent: number;
+    effectiveTaxRatePercent: number;
     recommendedOffer: number;
     cashSavings: number;
     itpSavings: number;
     totalSavings: number;
   } {
     const discount = customDiscountPercent ?? this.report().averageNegotiationDiscount;
+    const sanitizedTaxRate = Math.max(0, effectiveTaxRatePercent);
     const recommendedOffer = Math.round(askingPrice * (1 - discount / 100));
     const cashSavings = askingPrice - recommendedOffer;
-    const itpSavings = Math.round(cashSavings * 0.06); // 6% ITP Madrid
+    const itpSavings = Math.round(cashSavings * (sanitizedTaxRate / 100));
     const totalSavings = cashSavings + itpSavings;
 
     return {
       askingPrice,
       discountPercent: discount,
+      effectiveTaxRatePercent: sanitizedTaxRate,
       recommendedOffer,
       cashSavings,
       itpSavings,

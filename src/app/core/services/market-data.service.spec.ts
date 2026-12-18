@@ -1,11 +1,13 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { TestBed } from '@angular/core/testing';
 import { MarketDataService } from './market-data.service';
 
 describe('MarketDataService', () => {
   let service: MarketDataService;
 
   beforeEach(() => {
-    service = new MarketDataService();
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(MarketDataService);
   });
 
   it('should load initial fallback report for La Guindalera', () => {
@@ -39,6 +41,16 @@ describe('MarketDataService', () => {
     expect(calc.cashSavings).toBe(50000);
     expect(calc.itpSavings).toBe(3000);
     expect(calc.totalSavings).toBe(53000);
+  });
+
+  it('should synchronize tax savings with custom effective tax rate', () => {
+    const calc = service.calculateRecommendedOffer(600000, 10.0, 4.0);
+
+    expect(calc.effectiveTaxRatePercent).toBe(4.0);
+    expect(calc.recommendedOffer).toBe(540000);
+    expect(calc.cashSavings).toBe(60000);
+    expect(calc.itpSavings).toBe(2400);
+    expect(calc.totalSavings).toBe(62400);
   });
 });
 

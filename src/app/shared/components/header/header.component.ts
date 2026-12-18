@@ -1,14 +1,15 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { PwaHeaderComponent } from 'pwa-ui-core/components';
 import { PwaService } from 'pwa-ui-core/services';
-import { ScenarioService } from '../../../core/services/scenario.service';
+import { ScenarioService } from '../../../core';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, PwaHeaderComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [PwaHeaderComponent],
   templateUrl: './header.component.html',
+  styleUrl: './header.component.css',
 })
 export class HeaderComponent {
   public readonly pwaService = inject(PwaService);

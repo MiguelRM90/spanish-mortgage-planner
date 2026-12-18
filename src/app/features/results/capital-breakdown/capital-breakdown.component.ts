@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ScenarioService } from '../../../core/services/scenario.service';
-import { CurrencyFormatPipe } from '../../../shared/pipes/currency-format.pipe';
+import { ScenarioService } from '../../../core';
+import { CurrencyFormatPipe } from '../../../shared';
 
 @Component({
   selector: 'app-capital-breakdown',

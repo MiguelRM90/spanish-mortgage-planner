@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { TestBed } from '@angular/core/testing';
 import { RenovationCalculatorService } from './renovation-calculator.service';
 import { RenovationInputs, DEFAULT_RENOVATION_INPUTS } from '../models/renovation.model';
 
@@ -6,7 +7,8 @@ describe('RenovationCalculatorService', () => {
   let service: RenovationCalculatorService;
 
   beforeEach(() => {
-    service = new RenovationCalculatorService();
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(RenovationCalculatorService);
   });
 
   it('should calculate defaults accurately for a 120m² flat in Madrid with medium quality', () => {

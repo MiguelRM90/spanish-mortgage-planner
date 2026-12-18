@@ -40,7 +40,7 @@
     <!-- ITP (Comunidad de Madrid) -->
     <div class="space-y-1.5">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-semibold text-slate-700">
+        <span id="smp-itp-rate-label" class="text-xs font-semibold text-slate-700">
           ITP (Impuesto Transmisiones Patrimoniales)
         </span>
         <span class="text-xs font-bold text-slate-800 tabular-nums whitespace-nowrap">
@@ -49,7 +49,7 @@
       </div>
       <p class="smp-inline-hint">General Madrid: 6% · Reducido (familia numerosa o jóvenes): 4%</p>
 
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid grid-cols-2 gap-2" role="group" aria-labelledby="smp-itp-rate-label">
         <button
           type="button"
           (click)="onFieldChange('itpRate', 6.0)"

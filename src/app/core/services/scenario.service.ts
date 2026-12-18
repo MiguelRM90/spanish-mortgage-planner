@@ -1,4 +1,4 @@
-import { Injectable, signal, computed, effect, Optional } from '@angular/core';
+import { Injectable, signal, computed, effect, inject } from '@angular/core';
 import { MortgageInputs, DEFAULT_MORTGAGE_INPUTS } from '../models/mortgage-inputs.model';
 import { Scenario } from '../models/scenario.model';
 import { MortgageCalculatorService } from './mortgage-calculator.service';
@@ -6,11 +6,15 @@ import { MortgageCalculatorService } from './mortgage-calculator.service';
 const STORAGE_KEY_SCENARIOS = 'smp_scenarios_v1';
 const STORAGE_KEY_ACTIVE_ID = 'smp_active_id_v1';
 
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 @Injectable({
   providedIn: 'root',
 })
 export class ScenarioService {
-  private readonly calculator: MortgageCalculatorService;
+  private readonly calculator = inject(MortgageCalculatorService);
 
   public readonly scenarios = signal<Scenario[]>(this.loadInitialScenarios());
   public readonly activeScenarioId = signal<string>(this.loadInitialActiveId());
@@ -41,8 +45,7 @@ export class ScenarioService {
     }));
   });
 
-  constructor(@Optional() calculator?: MortgageCalculatorService) {
-    this.calculator = calculator ?? new MortgageCalculatorService();
+  constructor() {
     // Automatically persist to LocalStorage on changes
     effect(() => {
       const list = this.scenarios();
@@ -159,18 +162,11 @@ export class ScenarioService {
 
   public importScenariosJson(jsonStr: string): boolean {
     try {
-      const parsed = JSON.parse(jsonStr);
-      if (Array.isArray(parsed.scenarios) && parsed.scenarios.length > 0) {
-        const validatedScenarios: Scenario[] = parsed.scenarios.map((item: any, index: number) => ({
-          id: item.id || this.generateId(),
-          name: item.name || `Piso importado ${index + 1}`,
-          createdAt: item.createdAt || Date.now(),
-          updatedAt: Date.now(),
-          inputs: {
-            ...DEFAULT_MORTGAGE_INPUTS,
-            ...item.inputs,
-          },
-        }));
+      const parsed: unknown = JSON.parse(jsonStr);
+      if (isPlainRecord(parsed) && Array.isArray(parsed['scenarios']) && parsed['scenarios'].length > 0) {
+        const validatedScenarios: Scenario[] = parsed['scenarios'].map((item: unknown, index: number) =>
+          this.normalizeScenario(item, `Piso importado ${index + 1}`)
+        );
 
         this.scenarios.set(validatedScenarios);
         this.activeScenarioId.set(validatedScenarios[0].id);
@@ -187,16 +183,11 @@ export class ScenarioService {
       if (typeof window !== 'undefined' && window.localStorage) {
         const stored = localStorage.getItem(STORAGE_KEY_SCENARIOS);
         if (stored) {
-          const parsed = JSON.parse(stored);
+          const parsed: unknown = JSON.parse(stored);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed.map((s) => ({
-              ...s,
-              inputs: {
-                ...DEFAULT_MORTGAGE_INPUTS,
-                ...s.inputs,
-                builtSquareMeters: s.inputs?.builtSquareMeters ?? 120,
-              },
-            }));
+            return parsed.map((item: unknown, index: number) =>
+              this.normalizeScenario(item, `Piso ${index + 1}`)
+            );
           }
         }
       }
@@ -204,6 +195,28 @@ export class ScenarioService {
       console.warn('Failed reading scenarios from LocalStorage, loading defaults:', e);
     }
     return this.getDefaultSeedScenarios();
+  }
+
+  private normalizeScenario(raw: unknown, fallbackName: string): Scenario {
+    const record = isPlainRecord(raw) ? raw : {};
+    const rawId = record['id'];
+    const rawName = record['name'];
+    const rawNotes = record['notes'];
+    const rawCreatedAt = record['createdAt'];
+    const rawInputs = isPlainRecord(record['inputs']) ? (record['inputs'] as Partial<MortgageInputs>) : {};
+
+    return {
+      id: typeof rawId === 'string' && rawId.trim() ? rawId : this.generateId(),
+      name: typeof rawName === 'string' && rawName.trim() ? rawName : fallbackName,
+      notes: typeof rawNotes === 'string' ? rawNotes : undefined,
+      createdAt: typeof rawCreatedAt === 'number' && Number.isFinite(rawCreatedAt) ? rawCreatedAt : Date.now(),
+      updatedAt: Date.now(),
+      inputs: {
+        ...DEFAULT_MORTGAGE_INPUTS,
+        ...rawInputs,
+        builtSquareMeters: rawInputs.builtSquareMeters ?? 120,
+      },
+    };
   }
 
   private loadInitialActiveId(): string {

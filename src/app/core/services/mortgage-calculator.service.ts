@@ -1,4 +1,4 @@
-import { Injectable, Optional } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { MortgageInputs } from '../models/mortgage-inputs.model';
 import { MortgageResults, PaymentDiagnosis, LiquidityDiagnosis } from '../models/mortgage-results.model';
 import { AmortizationPeriod, YearlyAmortizationSummary } from '../models/amortization-schedule.model';
@@ -9,10 +9,16 @@ import { RenovationInputs, RenovationResults } from '../models/renovation.model'
   providedIn: 'root',
 })
 export class MortgageCalculatorService {
-  private readonly renovationCalculator: RenovationCalculatorService;
+  private readonly renovationCalculator = inject(RenovationCalculatorService);
 
-  constructor(@Optional() renovationCalc?: RenovationCalculatorService) {
-    this.renovationCalculator = renovationCalc ?? new RenovationCalculatorService();
+  /**
+   * Calculates the rounded monthly French amortization payment for a given loan capital, term, and annual TIN rate.
+   */
+  public calculateMonthlyPayment(loanCapital: number, loanTermYears: number, interestRateTin: number): number {
+    const capital = Math.max(0, loanCapital || 0);
+    const totalMonths = Math.round(Math.max(1, loanTermYears || 1) * 12);
+    const monthlyRate = Math.max(0, interestRateTin || 0) / 100 / 12;
+    return this.round(this.computeRawMonthlyPayment(capital, totalMonths, monthlyRate));
   }
 
   /**
@@ -49,15 +55,7 @@ export class MortgageCalculatorService {
     const totalMonths = Math.round(loanTermYears * 12);
     const monthlyRate = interestRateTin / 100 / 12;
 
-    let monthlyPayment = 0;
-    if (totalLoanCapital > 0 && totalMonths > 0) {
-      if (monthlyRate === 0) {
-        monthlyPayment = totalLoanCapital / totalMonths;
-      } else {
-        const factor = Math.pow(1 + monthlyRate, totalMonths);
-        monthlyPayment = (totalLoanCapital * monthlyRate * factor) / (factor - 1);
-      }
-    }
+    const monthlyPayment = this.computeRawMonthlyPayment(totalLoanCapital, totalMonths, monthlyRate);
 
     const totalLoanCost = monthlyPayment * totalMonths;
     const totalInterest = Math.max(0, totalLoanCost - totalLoanCapital);
@@ -120,13 +118,7 @@ export class MortgageCalculatorService {
       return [];
     }
 
-    let monthlyPayment = 0;
-    if (monthlyRate === 0) {
-      monthlyPayment = loanCapital / totalMonths;
-    } else {
-      const factor = Math.pow(1 + monthlyRate, totalMonths);
-      monthlyPayment = (loanCapital * monthlyRate * factor) / (factor - 1);
-    }
+    let monthlyPayment = this.computeRawMonthlyPayment(loanCapital, totalMonths, monthlyRate);
 
     const schedule: AmortizationPeriod[] = [];
     let remainingBalance = loanCapital;
@@ -255,6 +247,17 @@ export class MortgageCalculatorService {
       netEquityCreated: this.round(netEquityCreated),
       equityPercentage: this.round(equityPercentage),
     };
+  }
+
+  private computeRawMonthlyPayment(loanCapital: number, totalMonths: number, monthlyRate: number): number {
+    if (loanCapital <= 0 || totalMonths <= 0) {
+      return 0;
+    }
+    if (monthlyRate === 0) {
+      return loanCapital / totalMonths;
+    }
+    const factor = Math.pow(1 + monthlyRate, totalMonths);
+    return (loanCapital * monthlyRate * factor) / (factor - 1);
   }
 
   private round(value: number): number {

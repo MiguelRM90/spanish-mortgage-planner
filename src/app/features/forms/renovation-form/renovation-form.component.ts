@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { ScenarioService } from '../../../core/services/scenario.service';
-import { NumericSliderInputComponent } from '../../../shared/components/numeric-slider-input/numeric-slider-input.component';
-import { CurrencyFormatPipe } from '../../../shared/pipes/currency-format.pipe';
 import {
+  ScenarioService,
   RenovationQuality,
   RENOVATION_QUALITY_PRESETS,
-} from '../../../core/models/renovation.model';
+} from '../../../core';
+import { NumericSliderInputComponent, CurrencyFormatPipe } from '../../../shared';
 
 function isCompactMobileViewport(): boolean {
   return (

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { ScenarioService } from '../../../core/services/scenario.service';
-import { CurrencyFormatPipe } from '../../../shared/pipes/currency-format.pipe';
+import { ScenarioService } from '../../../core';
+import { CurrencyFormatPipe } from '../../../shared';
 
 type FeeField = 'notaryFee' | 'registryFee' | 'managementFee' | 'appraisalFee';
 
@@ -36,7 +36,7 @@ export class ExpensesFormComponent {
     this.isExpanded.update((open) => !open);
   }
 
-  public onFieldChange(field: string, val: number): void {
+  public onFieldChange(field: 'itpRate' | FeeField, val: number): void {
     this.scenarioService.updateActiveInputs({ [field]: val });
   }
 

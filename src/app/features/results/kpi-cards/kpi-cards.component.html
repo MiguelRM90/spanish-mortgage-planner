@@ -19,7 +19,7 @@
       </div>
 
       <p class="text-xs text-slate-500 mt-1">
-        Ratio de esfuerzo: <strong [ngClass]="results().paymentDiagnosis === 'APPROVED' ? 'text-emerald-600' : 'text-rose-600'">{{ results().debtToIncomeRatio | number:'1.1-2' }}%</strong> de los ingresos netos.
+        Ratio de esfuerzo: <strong [class]="results().paymentDiagnosis === 'APPROVED' ? 'text-emerald-600' : 'text-rose-600'">{{ results().debtToIncomeRatio | number:'1.1-2' }}%</strong> de los ingresos netos.
       </p>
     </div>
 
@@ -75,12 +75,10 @@
 
   <!-- 3. Superávit / Déficit de Liquidez -->
   <div
-    class="bg-white rounded-2xl p-5 border shadow-xs relative overflow-hidden flex flex-col justify-between"
-    [ngClass]="results().liquidityDifference >= 0 ? 'border-emerald-200/80' : 'border-rose-200/80'"
+    [class]="'bg-white rounded-2xl p-5 border shadow-xs relative overflow-hidden flex flex-col justify-between ' + (results().liquidityDifference >= 0 ? 'border-emerald-200/80' : 'border-rose-200/80')"
   >
     <div
-      class="absolute top-0 right-0 w-24 h-24 rounded-bl-full -z-0 pointer-events-none opacity-40"
-      [ngClass]="results().liquidityDifference >= 0 ? 'bg-emerald-100' : 'bg-rose-100'"
+      [class]="'absolute top-0 right-0 w-24 h-24 rounded-bl-full -z-0 pointer-events-none opacity-40 ' + (results().liquidityDifference >= 0 ? 'bg-emerald-100' : 'bg-rose-100')"
     ></div>
 
     <div class="relative z-10">
@@ -95,8 +93,7 @@
 
       <div class="flex items-baseline gap-1 my-1">
         <span
-          class="text-2xl sm:text-4xl font-black tracking-tight tabular-nums"
-          [ngClass]="results().liquidityDifference >= 0 ? 'text-emerald-700' : 'text-rose-700'"
+          [class]="'text-2xl sm:text-4xl font-black tracking-tight tabular-nums ' + (results().liquidityDifference >= 0 ? 'text-emerald-700' : 'text-rose-700')"
         >
           {{ results().liquidityDifference >= 0 ? '+' : '' }}{{ results().liquidityDifference | currencyFormat }}
         </span>

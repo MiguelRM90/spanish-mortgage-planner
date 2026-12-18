@@ -1,0 +1,16 @@
+.smp-footer__inner {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.smp-footer__title {
+  font-weight: 600;
+  color: var(--pwa-text-primary);
+  margin: 0 0 0.25rem 0;
+}
+
+.smp-footer__copy {
+  color: var(--pwa-text-secondary);
+  margin: 0;
+}

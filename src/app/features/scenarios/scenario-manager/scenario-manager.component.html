@@ -6,6 +6,7 @@
         <button
           type="button"
           (click)="scenarioService.selectScenario(item.id)"
+          [attr.aria-pressed]="item.id === activeId()"
           class="min-h-11 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border shrink-0"
           [class]="item.id === activeId() ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm shadow-indigo-600/30' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'"
         >
@@ -134,3 +135,38 @@
     </div>
   }
 </div>
+
+<pwa-modal
+  [isOpen]="confirmModalMode() !== null"
+  [title]="confirmModalMode() === 'delete' ? 'Eliminar escenario' : 'Restablecer escenarios'"
+  [subtitle]="confirmModalMode() === 'delete' ? 'Esta acción no se puede deshacer' : 'Se restaurarán Piso A y Piso B predeterminados'"
+  maxWidth="28rem"
+  (close)="closeConfirmModal()"
+>
+  @if (confirmModalMode() === 'delete') {
+    <p class="text-sm text-slate-700 m-0">
+      ¿Estás seguro de eliminar el escenario <strong>"{{ activeScenario().name }}"</strong>?
+    </p>
+  } @else {
+    <p class="text-sm text-slate-700 m-0">
+      ¿Deseas restaurar los dos escenarios predeterminados (Piso A y Piso B)? Se perderán los cambios actuales.
+    </p>
+  }
+
+  <div modal-footer class="flex items-center justify-end gap-2">
+    <button
+      type="button"
+      class="pwa-btn pwa-btn--secondary min-h-11"
+      (click)="closeConfirmModal()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="pwa-btn pwa-btn--danger min-h-11"
+      (click)="confirmModalAction()"
+    >
+      {{ confirmModalMode() === 'delete' ? 'Eliminar' : 'Restablecer' }}
+    </button>
+  </div>
+</pwa-modal>

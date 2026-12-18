@@ -10,7 +10,7 @@
   <div class="space-y-2">
     <div class="flex items-center justify-between text-xs">
       <span class="font-semibold text-slate-700">Ratio de Endeudamiento sobre Ingresos</span>
-      <span class="font-bold text-sm" [ngClass]="results().paymentDiagnosis === 'APPROVED' ? 'text-emerald-600' : 'text-rose-600'">
+      <span [class]="'font-bold text-sm ' + (results().paymentDiagnosis === 'APPROVED' ? 'text-emerald-600' : 'text-rose-600')">
         {{ results().debtToIncomeRatio | number:'1.1-2' }} %
       </span>
     </div>

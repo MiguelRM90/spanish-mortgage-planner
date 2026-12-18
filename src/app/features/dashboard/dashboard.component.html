@@ -4,11 +4,21 @@
 
   <!-- Navigation Tabs -->
   <div class="flex flex-wrap items-center justify-between border-b border-slate-200 pb-3 gap-2">
-    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+    <div
+      class="flex flex-wrap items-center gap-2 w-full sm:w-auto"
+      role="tablist"
+      aria-label="Secciones principales"
+    >
       <!-- Tab 1: Simulator -->
       <button
+        #simulatorTabBtn
+        id="tab-simulator"
         type="button"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'simulator'"
+        [attr.tabindex]="activeTab() === 'simulator' ? 0 : -1"
         (click)="activeTab.set('simulator')"
+        (keydown)="onTabKeydown($event, 'simulator')"
         class="min-h-11 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 flex-1 sm:flex-initial"
         [class]="activeTab() === 'simulator' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'"
       >
@@ -17,8 +27,14 @@
 
       <!-- Tab 2: Market Observatory -->
       <button
+        #marketTabBtn
+        id="tab-market"
         type="button"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'market'"
+        [attr.tabindex]="activeTab() === 'market' ? 0 : -1"
         (click)="activeTab.set('market')"
+        (keydown)="onTabKeydown($event, 'market')"
         class="min-h-11 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 flex-1 sm:flex-initial"
         [class]="activeTab() === 'market' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'"
       >
@@ -36,7 +52,7 @@
 
   <!-- Tab 1: Simulator & Financial Dashboard -->
   @if (activeTab() === 'simulator') {
-    <section>
+    <section id="panel-simulator" role="tabpanel" aria-labelledby="tab-simulator">
       <h1 class="pwa-sr-only">Simulador Hipoteca y Reforma — Compra de Vivienda y Gastos</h1>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Left Column: Input Forms (5 cols on lg) -->
@@ -112,6 +128,8 @@
 
   <!-- Tab 2: Guindalera Real Estate Market Observatory & Euribor -->
   @if (activeTab() === 'market') {
-    <app-market-observatory />
+    <section id="panel-market" role="tabpanel" aria-labelledby="tab-market">
+      <app-market-observatory />
+    </section>
   }
 </div>

@@ -1,12 +1,13 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ScenarioService } from '../../../core/services/scenario.service';
-import { CurrencyFormatPipe } from '../../../shared/pipes/currency-format.pipe';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { ScenarioService } from '../../../core';
+import { CurrencyFormatPipe } from '../../../shared';
 
 @Component({
   selector: 'app-risk-assessment',
   standalone: true,
-  imports: [CommonModule, CurrencyFormatPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DecimalPipe, CurrencyFormatPipe],
   templateUrl: './risk-assessment.component.html',
 })
 export class RiskAssessmentComponent {

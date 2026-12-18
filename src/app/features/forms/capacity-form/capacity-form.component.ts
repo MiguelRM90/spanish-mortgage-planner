@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { ScenarioService } from '../../../core/services/scenario.service';
-import { NumericSliderInputComponent } from '../../../shared/components/numeric-slider-input/numeric-slider-input.component';
-import { CurrencyFormatPipe } from '../../../shared/pipes/currency-format.pipe';
+import { ScenarioService } from '../../../core';
+import { NumericSliderInputComponent, CurrencyFormatPipe } from '../../../shared';
+
+type CapacityNumericField = 'availableSavings' | 'annualNetIncome';
 
 @Component({
   selector: 'app-capacity-form',
@@ -25,7 +26,7 @@ export class CapacityFormComponent {
     this.isExpanded.update((open) => !open);
   }
 
-  public onFieldChange(field: string, val: number): void {
+  public onFieldChange(field: CapacityNumericField, val: number): void {
     this.scenarioService.updateActiveInputs({ [field]: val });
   }
 }

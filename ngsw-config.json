@@ -21,7 +21,25 @@
       "installMode": "lazy",
       "updateMode": "prefetch",
       "resources": {
-        "files": ["/**/*.(svg|cur|jpg|jpeg|png|apng|webp|avif|gif|otf|ttf|woff|woff2|json)"]
+        "files": [
+          "/**/*.(svg|cur|jpg|jpeg|png|apng|webp|avif|gif|otf|ttf|woff|woff2|json)",
+          "!/data/**"
+        ]
+      }
+    }
+  ],
+  "dataGroups": [
+    {
+      "name": "guindalera-market-data",
+      "urls": [
+        "/data/guindalera-market-data.json",
+        "**/data/guindalera-market-data.json"
+      ],
+      "cacheConfig": {
+        "maxSize": 5,
+        "maxAge": "30d",
+        "timeout": "3s",
+        "strategy": "freshness"
       }
     }
   ]

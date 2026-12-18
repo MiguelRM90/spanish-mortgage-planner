@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MarketDataService } from '../../../core/services/market-data.service';
-import { ScenarioService } from '../../../core/services/scenario.service';
-import { CurrencyFormatPipe } from '../../../shared/pipes/currency-format.pipe';
-import { NumericSliderInputComponent } from '../../../shared/components/numeric-slider-input/numeric-slider-input.component';
+import {
+  MarketDataService,
+  MortgageCalculatorService,
+  ScenarioService,
+} from '../../../core';
+import { CurrencyFormatPipe, NumericSliderInputComponent } from '../../../shared';
 
 @Component({
   selector: 'app-market-observatory',
@@ -15,16 +17,19 @@ import { NumericSliderInputComponent } from '../../../shared/components/numeric-
 })
 export class MarketObservatoryComponent {
   private readonly marketDataService = inject(MarketDataService);
+  private readonly mortgageCalculator = inject(MortgageCalculatorService);
   private readonly scenarioService = inject(ScenarioService);
 
   public readonly report = this.marketDataService.report;
   public readonly probeAskingPrice = signal<number>(600000);
   public readonly probeDiscountPercent = signal<number>(8.6);
+  public readonly effectiveTaxRate = computed(() => this.scenarioService.activeScenario().inputs.itpRate);
 
   public readonly offerCalculation = computed(() => {
     return this.marketDataService.calculateRecommendedOffer(
       this.probeAskingPrice(),
-      this.probeDiscountPercent()
+      this.probeDiscountPercent(),
+      this.effectiveTaxRate()
     );
   });
 
@@ -78,13 +83,7 @@ export class MarketObservatoryComponent {
   public stressPayment(tinRate: number): number {
     const capital = this.scenarioService.activeResults().totalLoanCapital;
     const years = this.scenarioService.activeScenario().inputs.loanTermYears || 30;
-    const months = years * 12;
-    const r = tinRate / 100 / 12;
-
-    if (capital <= 0 || months <= 0) return 0;
-    if (r === 0) return capital / months;
-    const factor = Math.pow(1 + r, months);
-    return Math.round(((capital * r * factor) / (factor - 1)) * 100) / 100;
+    return this.mortgageCalculator.calculateMonthlyPayment(capital, years, tinRate);
   }
 
   public paymentDiff(tinRate: number): number {

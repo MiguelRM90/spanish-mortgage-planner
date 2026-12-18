@@ -10,19 +10,23 @@ import {
   viewChild,
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { ScenarioService } from '../../core/services/scenario.service';
-import { CurrencyFormatPipe } from '../../shared/pipes/currency-format.pipe';
-import { ScenarioManagerComponent } from '../scenarios/scenario-manager/scenario-manager.component';
-import { PropertyFormComponent } from '../forms/property-form/property-form.component';
-import { ExpensesFormComponent } from '../forms/expenses-form/expenses-form.component';
-import { CapacityFormComponent } from '../forms/capacity-form/capacity-form.component';
-import { RenovationFormComponent } from '../forms/renovation-form/renovation-form.component';
-import { KpiCardsComponent } from '../results/kpi-cards/kpi-cards.component';
-import { EquityProjectionComponent } from '../results/equity-projection/equity-projection.component';
-import { RiskAssessmentComponent } from '../results/risk-assessment/risk-assessment.component';
-import { CapitalBreakdownComponent } from '../results/capital-breakdown/capital-breakdown.component';
-import { AmortizationTableComponent } from '../results/amortization-table/amortization-table.component';
-import { MarketObservatoryComponent } from '../market/market-observatory/market-observatory.component';
+import { ScenarioService } from '../../core';
+import { CurrencyFormatPipe } from '../../shared';
+import { ScenarioManagerComponent } from '../scenarios';
+import {
+  PropertyFormComponent,
+  ExpensesFormComponent,
+  CapacityFormComponent,
+  RenovationFormComponent,
+} from '../forms';
+import {
+  KpiCardsComponent,
+  EquityProjectionComponent,
+  RiskAssessmentComponent,
+  CapitalBreakdownComponent,
+  AmortizationTableComponent,
+} from '../results';
+import { MarketObservatoryComponent } from '../market';
 
 export type DashboardTab = 'simulator' | 'market';
 export type MobileSimulatorSection = 'inputs' | 'results';
@@ -55,6 +59,8 @@ export class DashboardComponent {
 
   private readonly inputsContainer = viewChild<ElementRef<HTMLElement>>('simulatorInputs');
   private readonly resultsContainer = viewChild<ElementRef<HTMLElement>>('simulatorResults');
+  private readonly simulatorTabBtn = viewChild<ElementRef<HTMLButtonElement>>('simulatorTabBtn');
+  private readonly marketTabBtn = viewChild<ElementRef<HTMLButtonElement>>('marketTabBtn');
 
   public readonly activeTab = signal<DashboardTab>('simulator');
   public readonly activeSection = signal<MobileSimulatorSection>('inputs');
@@ -108,5 +114,25 @@ export class DashboardComponent {
         : this.inputsContainer()?.nativeElement;
 
     targetEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  public onTabKeydown(event: KeyboardEvent, currentTab: DashboardTab): void {
+    let nextTab: DashboardTab | null = null;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      nextTab = currentTab === 'simulator' ? 'market' : 'simulator';
+    } else if (event.key === 'Home') {
+      nextTab = 'simulator';
+    } else if (event.key === 'End') {
+      nextTab = 'market';
+    }
+
+    if (!nextTab) {
+      return;
+    }
+
+    event.preventDefault();
+    this.activeTab.set(nextTab);
+    const targetRef = nextTab === 'simulator' ? this.simulatorTabBtn() : this.marketTabBtn();
+    targetRef?.nativeElement.focus();
   }
 }

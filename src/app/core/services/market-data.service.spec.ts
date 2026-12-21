@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { MarketDataService } from './market-data.service';
+import { MarketDataService, isValidMarketReport } from './market-data.service';
 
 describe('MarketDataService', () => {
   let service: MarketDataService;
@@ -8,6 +8,10 @@ describe('MarketDataService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({});
     service = TestBed.inject(MarketDataService);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('should load initial fallback report for La Guindalera', () => {
@@ -51,6 +55,56 @@ describe('MarketDataService', () => {
     expect(calc.cashSavings).toBe(60000);
     expect(calc.itpSavings).toBe(2400);
     expect(calc.totalSavings).toBe(62400);
+  });
+
+  it('should validate market reports strictly with isValidMarketReport', () => {
+    const validReport = service.report();
+    expect(isValidMarketReport(validReport)).toBe(true);
+    expect(isValidMarketReport(null)).toBe(false);
+    expect(isValidMarketReport({ ...validReport, euribor: null })).toBe(false);
+    expect(isValidMarketReport({ ...validReport, trend: 'unknown' })).toBe(false);
+    expect(isValidMarketReport({ ...validReport, currentRealPricePerM2: -100 })).toBe(false);
+    expect(
+      isValidMarketReport({
+        ...validReport,
+        euribor: { ...validReport.euribor, currentMonthly: 999 },
+      })
+    ).toBe(false);
+    expect(isValidMarketReport({ ...validReport, historicalSeries: [] })).toBe(false);
+    expect(
+      isValidMarketReport({
+        ...validReport,
+        historicalSeries: [{ ...validReport.historicalSeries[0], period: 'invalid' }],
+      })
+    ).toBe(false);
+  });
+
+  it('should accept valid remote data and reject malformed remote data', async () => {
+    const updatedReport = {
+      ...service.report(),
+      currentRealPricePerM2: 7210,
+    };
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify(updatedReport), { status: 200 })
+    );
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    const validRemoteService = TestBed.inject(MarketDataService);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(validRemoteService.report().currentRealPricePerM2).toBe(7210);
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ currentRealPricePerM2: -500, historicalSeries: [{}] }), {
+        status: 200,
+      })
+    );
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    const invalidRemoteService = TestBed.inject(MarketDataService);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(invalidRemoteService.report().postalCode).toBe('28028');
+    expect(invalidRemoteService.report().currentRealPricePerM2).toBe(7150);
   });
 });
 

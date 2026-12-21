@@ -1,5 +1,91 @@
 import { Injectable, signal, computed } from '@angular/core';
-import { GuindaleraMarketReport, MarketQuarterRecord } from '../models/market-data.model';
+import { GuindaleraMarketReport, MarketTrend } from '../models/market-data.model';
+
+const VALID_MARKET_TRENDS = new Set<MarketTrend>(['bullish', 'stable', 'stagnating', 'bearish']);
+const QUARTER_PERIOD_REGEX = /^\d{4}-T[1-4]$/;
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isNonEmptyString(value: unknown, maxLength: number): value is string {
+  return typeof value === 'string' && value.trim().length > 0 && value.length <= maxLength;
+}
+
+function isFiniteInRange(value: unknown, min: number, max: number, allowMin = true): value is number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return false;
+  }
+  return allowMin ? value >= min && value <= max : value > min && value <= max;
+}
+
+function isValidEuriborRates(value: unknown): boolean {
+  if (!isPlainObject(value)) {
+    return false;
+  }
+  return (
+    isFiniteInRange(value['currentMonthly'], -10, 30) &&
+    isFiniteInRange(value['historicalAverage12m'], -10, 30) &&
+    isFiniteInRange(value['forecastBase'], -10, 30) &&
+    isFiniteInRange(value['forecastOptimistic'], -10, 30) &&
+    isFiniteInRange(value['forecastPessimistic'], -10, 30) &&
+    isNonEmptyString(value['lastUpdated'], 32)
+  );
+}
+
+function isValidQuarterRecord(value: unknown): boolean {
+  if (!isPlainObject(value)) {
+    return false;
+  }
+  const period = value['period'];
+  const year = value['year'];
+  const quarter = value['quarter'];
+  return (
+    typeof period === 'string' &&
+    QUARTER_PERIOD_REGEX.test(period) &&
+    typeof year === 'number' &&
+    Number.isInteger(year) &&
+    year >= 1990 &&
+    year <= 2100 &&
+    typeof quarter === 'number' &&
+    Number.isInteger(quarter) &&
+    quarter >= 1 &&
+    quarter <= 4 &&
+    isFiniteInRange(value['realPricePerM2'], 0, 100_000, false) &&
+    isFiniteInRange(value['askingPricePerM2'], 0, 100_000, false) &&
+    isFiniteInRange(value['transactionsCount'], 0, 100_000) &&
+    isFiniteInRange(value['daysOnMarket'], 0, 3_650) &&
+    isFiniteInRange(value['negotiationSpreadPercent'], -100, 100)
+  );
+}
+
+export function isValidMarketReport(value: unknown): value is GuindaleraMarketReport {
+  if (!isPlainObject(value)) {
+    return false;
+  }
+
+  const trend = value['trend'];
+  const series = value['historicalSeries'];
+
+  return (
+    isNonEmptyString(value['neighborhoodName'], 200) &&
+    isNonEmptyString(value['postalCode'], 20) &&
+    isFiniteInRange(value['currentRealPricePerM2'], 0, 100_000, false) &&
+    isFiniteInRange(value['currentAskingPricePerM2'], 0, 100_000, false) &&
+    isFiniteInRange(value['averageNegotiationDiscount'], -100, 500) &&
+    isFiniteInRange(value['annualGrowthRatePercent'], -100, 500) &&
+    isFiniteInRange(value['quarterlyGrowthRatePercent'], -100, 500) &&
+    isFiniteInRange(value['volumeTrendQuarterlyPercent'], -100, 500) &&
+    typeof trend === 'string' &&
+    VALID_MARKET_TRENDS.has(trend as MarketTrend) &&
+    isNonEmptyString(value['trendDiagnosis'], 2_000) &&
+    isValidEuriborRates(value['euribor']) &&
+    Array.isArray(series) &&
+    series.length > 0 &&
+    series.length <= 400 &&
+    series.every(isValidQuarterRecord)
+  );
+}
 
 const FALLBACK_REPORT: GuindaleraMarketReport = {
   neighborhoodName: 'La Guindalera (Distrito 04 - Salamanca, Madrid)',
@@ -105,8 +191,8 @@ export class MarketDataService {
     try {
       const response = await fetch('data/guindalera-market-data.json');
       if (response.ok) {
-        const data = (await response.json()) as GuindaleraMarketReport;
-        if (data && data.historicalSeries?.length > 0) {
+        const data: unknown = await response.json();
+        if (isValidMarketReport(data)) {
           this.report.set(data);
         }
       }

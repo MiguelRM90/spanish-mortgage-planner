@@ -67,6 +67,94 @@ function parseArgs(): Record<string, string> {
   return result;
 }
 
+const FETCH_TIMEOUT_MS = 10_000;
+const PERIOD_REGEX = /^(\d{4})-T([1-4])$/;
+const VALID_TRENDS = new Set(['bullish', 'stable', 'stagnating', 'bearish']);
+
+function isFiniteInRange(value: unknown, min: number, max: number): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
+}
+
+function validateMarketReportPayload(data: unknown): void {
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+    throw new Error('Market report payload must be a plain object.');
+  }
+
+  const report = data as Record<string, unknown>;
+  if (!isFiniteInRange(report['currentRealPricePerM2'], 2000, 25000)) {
+    throw new Error(`Invalid currentRealPricePerM2: ${String(report['currentRealPricePerM2'])}`);
+  }
+  if (!isFiniteInRange(report['currentAskingPricePerM2'], 2000, 30000)) {
+    throw new Error(`Invalid currentAskingPricePerM2: ${String(report['currentAskingPricePerM2'])}`);
+  }
+  if (typeof report['trend'] !== 'string' || !VALID_TRENDS.has(report['trend'])) {
+    throw new Error(`Invalid market trend: ${String(report['trend'])}`);
+  }
+
+  const euribor = report['euribor'];
+  if (typeof euribor !== 'object' || euribor === null || Array.isArray(euribor)) {
+    throw new Error('Missing or invalid euribor object.');
+  }
+  const euriborRecord = euribor as Record<string, unknown>;
+  const euriborKeys = [
+    'currentMonthly',
+    'historicalAverage12m',
+    'forecastBase',
+    'forecastOptimistic',
+    'forecastPessimistic',
+  ];
+  for (const key of euriborKeys) {
+    if (!isFiniteInRange(euriborRecord[key], -5, 20)) {
+      throw new Error(`Invalid euribor.${key}: ${String(euriborRecord[key])}`);
+    }
+  }
+  if (
+    typeof euriborRecord['lastUpdated'] !== 'string' ||
+    !/^\d{4}-\d{2}$/.test(euriborRecord['lastUpdated'])
+  ) {
+    throw new Error(`Invalid euribor.lastUpdated: ${String(euriborRecord['lastUpdated'])}`);
+  }
+
+  const series = report['historicalSeries'];
+  if (!Array.isArray(series) || series.length === 0) {
+    throw new Error('historicalSeries must be a non-empty array.');
+  }
+
+  const seenPeriods = new Set<string>();
+  for (const item of series) {
+    if (typeof item !== 'object' || item === null || Array.isArray(item)) {
+      throw new Error('Invalid historicalSeries entry.');
+    }
+    const entry = item as Record<string, unknown>;
+    const period = entry['period'];
+    if (typeof period !== 'string' || !PERIOD_REGEX.test(period)) {
+      throw new Error(`Invalid historicalSeries period: ${String(period)}`);
+    }
+    if (seenPeriods.has(period)) {
+      throw new Error(`Duplicate historicalSeries period detected: ${period}`);
+    }
+    seenPeriods.add(period);
+
+    if (!isFiniteInRange(entry['realPricePerM2'], 2000, 25000)) {
+      throw new Error(`Invalid realPricePerM2 for ${period}: ${String(entry['realPricePerM2'])}`);
+    }
+    if (!isFiniteInRange(entry['askingPricePerM2'], 2000, 30000)) {
+      throw new Error(`Invalid askingPricePerM2 for ${period}: ${String(entry['askingPricePerM2'])}`);
+    }
+    if (!isFiniteInRange(entry['daysOnMarket'], 1, 1000)) {
+      throw new Error(`Invalid daysOnMarket for ${period}: ${String(entry['daysOnMarket'])}`);
+    }
+    if (!isFiniteInRange(entry['transactionsCount'], 1, 10000)) {
+      throw new Error(`Invalid transactionsCount for ${period}: ${String(entry['transactionsCount'])}`);
+    }
+    if (!isFiniteInRange(entry['negotiationSpreadPercent'], -100, 100)) {
+      throw new Error(
+        `Invalid negotiationSpreadPercent for ${period}: ${String(entry['negotiationSpreadPercent'])}`
+      );
+    }
+  }
+}
+
 /**
  * 1. Fetch live Euribor from the European Central Bank Data API
  */
@@ -74,7 +162,10 @@ async function fetchLatestEuribor(): Promise<number | null> {
   try {
     const url =
       'https://data-api.ecb.europa.eu/service/data/FM/M.U2.EUR.RT.MM.EUR12MD_.HSTA?lastNObservations=1&format=jsondata';
-    const response = await fetch(url, { headers: { Accept: 'application/json' } });
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
     if (!response.ok) return null;
     const json = (await response.json()) as EuriborApiResponse;
     const series = json.dataSets?.[0]?.series;
@@ -84,7 +175,11 @@ async function fetchLatestEuribor(): Promise<number | null> {
     if (!obs) return null;
     const lastKey = Object.keys(obs).pop();
     if (lastKey !== undefined && obs[lastKey]?.[0] !== undefined) {
-      return Math.round(obs[lastKey][0] * 100) / 100;
+      const value = Math.round(obs[lastKey][0] * 100) / 100;
+      if (isFiniteInRange(value, -5, 20)) {
+        return value;
+      }
+      console.warn(`⚠️ [BCE API] Out-of-bounds Euribor value ignored: ${value}`);
     }
   } catch (err) {
     console.warn('ℹ️ [BCE API] Sin conexión en este entorno (normal en local/sandbox). Manteniendo Euríbor actual.');
@@ -99,7 +194,10 @@ async function fetchIneMadridTrend(): Promise<{ quarterlyChange: number; year: n
   try {
     // INE API: IPV Comunidad de Madrid (Tabla 25171)
     const url = 'https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/25171?nult=2';
-    const response = await fetch(url, { headers: { Accept: 'application/json' } });
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
     if (!response.ok) return null;
     const json = (await response.json()) as IneDataPoint[];
     if (Array.isArray(json) && json.length >= 2) {
@@ -107,13 +205,23 @@ async function fetchIneMadridTrend(): Promise<{ quarterlyChange: number; year: n
       const prev = json[1];
       if (latest?.Valor && prev?.Valor) {
         const quarterlyChange = Math.round(((latest.Valor - prev.Valor) / prev.Valor) * 10000) / 100;
-        const qMatch = latest.T3_Periodo?.match(/T(\d)/i);
-        const quarter = qMatch ? parseInt(qMatch[1], 10) : 1;
-        return {
-          quarterlyChange,
-          year: latest.Anyo,
-          quarter,
-        };
+        const qMatch = latest.T3_Periodo?.match(/T([1-4])/i);
+        const quarter = qMatch ? parseInt(qMatch[1], 10) : 0;
+        if (
+          isFiniteInRange(quarterlyChange, -25, 25) &&
+          Number.isInteger(latest.Anyo) &&
+          latest.Anyo >= 2000 &&
+          latest.Anyo <= 2100 &&
+          Number.isInteger(quarter) &&
+          quarter >= 1 &&
+          quarter <= 4
+        ) {
+          return {
+            quarterlyChange,
+            year: latest.Anyo,
+            quarter,
+          };
+        }
       }
     }
   } catch {
@@ -140,6 +248,7 @@ async function fetchPortalAskingPriceGuindalera(): Promise<number | null> {
               'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
             Accept: 'text/html,application/xhtml+xml',
           },
+          signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
         });
         if (!res.ok) continue;
         const html = await res.text();
@@ -148,7 +257,7 @@ async function fetchPortalAskingPriceGuindalera(): Promise<number | null> {
         const match = html.match(/(\d{1,2}[\.,]\d{3})\s*€\s*\/\s*m/i);
         if (match && match[1]) {
           const num = parseInt(match[1].replace(/[\.,]/g, ''), 10);
-          if (num > 4000 && num < 15000) {
+          if (Number.isInteger(num) && num >= 4000 && num <= 15000) {
             return num;
           }
         }
@@ -168,7 +277,10 @@ async function fetchPortalAskingPriceGuindalera(): Promise<number | null> {
 async function checkMadridOpenDataCatalogue(): Promise<string | null> {
   try {
     const url = 'https://datos.madrid.es/egob/catalogo/api/3/action/package_search?q=precio+vivienda+barrio';
-    const response = await fetch(url, { headers: { Accept: 'application/json' } });
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
     if (!response.ok) return null;
     const json = (await response.json()) as { success?: boolean; result?: { count?: number; results?: Array<{ title?: string }> } };
     if (json.success && json.result?.results && json.result.results.length > 0) {
@@ -329,21 +441,62 @@ async function run(): Promise<void> {
   }
 
   if (newQuarterInput && newQuarterInput.realPrice > 0) {
-    const qInfo = getNextQuarter(lastRecord.period);
+    const periodMatch = newQuarterInput.period.match(PERIOD_REGEX);
+    if (!periodMatch) {
+      throw new Error(`Invalid period format "${newQuarterInput.period}". Expected YYYY-T[1-4].`);
+    }
+    const parsedYear = parseInt(periodMatch[1], 10);
+    const parsedQuarter = parseInt(periodMatch[2], 10);
+
+    if (!isFiniteInRange(newQuarterInput.realPrice, 2000, 25000)) {
+      throw new Error(`realPrice out of bounds [2000, 25000]: ${newQuarterInput.realPrice}`);
+    }
+    if (!isFiniteInRange(newQuarterInput.askingPrice, 2000, 30000)) {
+      throw new Error(`askingPrice out of bounds [2000, 30000]: ${newQuarterInput.askingPrice}`);
+    }
+    if (
+      !Number.isInteger(newQuarterInput.daysOnMarket) ||
+      !isFiniteInRange(newQuarterInput.daysOnMarket, 1, 1000)
+    ) {
+      throw new Error(`daysOnMarket out of bounds [1, 1000]: ${newQuarterInput.daysOnMarket}`);
+    }
+    if (
+      !Number.isInteger(newQuarterInput.txCount) ||
+      !isFiniteInRange(newQuarterInput.txCount, 1, 10000)
+    ) {
+      throw new Error(`txCount out of bounds [1, 10000]: ${newQuarterInput.txCount}`);
+    }
+
+    const forceUpdate = flags['force'] === 'true';
+    if (lastRecord && !forceUpdate) {
+      const realDelta = Math.abs(newQuarterInput.realPrice - lastRecord.realPricePerM2) / lastRecord.realPricePerM2;
+      const askingDelta =
+        Math.abs(newQuarterInput.askingPrice - lastRecord.askingPricePerM2) / lastRecord.askingPricePerM2;
+      if (realDelta > 0.35 || askingDelta > 0.35) {
+        throw new Error(
+          `Extreme single-quarter price jump detected (real: ${(realDelta * 100).toFixed(1)}%, asking: ${(askingDelta * 100).toFixed(1)}%). Pass --force to override.`
+        );
+      }
+    }
+
+    const existingIndex = series.findIndex((item) => item.period === newQuarterInput.period);
+    const baselineRecord = existingIndex > 0 ? series[existingIndex - 1] : lastRecord;
     const spread =
       Math.round(((newQuarterInput.askingPrice - newQuarterInput.realPrice) / newQuarterInput.askingPrice) * 10000) / 100;
-    const quarterlyGrowth =
-      Math.round(((newQuarterInput.realPrice - lastRecord.realPricePerM2) / lastRecord.realPricePerM2) * 10000) / 100;
+    const quarterlyGrowth = baselineRecord
+      ? Math.round(((newQuarterInput.realPrice - baselineRecord.realPricePerM2) / baselineRecord.realPricePerM2) * 10000) / 100
+      : 0;
 
-    const yearAgoRecord = series[series.length - 4] || lastRecord;
-    const annualGrowth =
-      Math.round(((newQuarterInput.realPrice - yearAgoRecord.realPricePerM2) / yearAgoRecord.realPricePerM2) * 10000) /
-      100;
+    const yearAgoIndex = existingIndex >= 0 ? existingIndex - 4 : series.length - 4;
+    const yearAgoRecord = (yearAgoIndex >= 0 ? series[yearAgoIndex] : undefined) || baselineRecord;
+    const annualGrowth = yearAgoRecord
+      ? Math.round(((newQuarterInput.realPrice - yearAgoRecord.realPricePerM2) / yearAgoRecord.realPricePerM2) * 10000) / 100
+      : 0;
 
     const newRecord: HistoricalRecord = {
       period: newQuarterInput.period,
-      year: qInfo.year,
-      quarter: qInfo.quarter,
+      year: parsedYear,
+      quarter: parsedQuarter,
       realPricePerM2: newQuarterInput.realPrice,
       askingPricePerM2: newQuarterInput.askingPrice,
       transactionsCount: newQuarterInput.txCount,
@@ -351,7 +504,11 @@ async function run(): Promise<void> {
       negotiationSpreadPercent: spread,
     };
 
-    series.push(newRecord);
+    if (existingIndex >= 0) {
+      series[existingIndex] = newRecord;
+    } else {
+      series.push(newRecord);
+    }
     fileData.historicalSeries = series;
 
     fileData.currentRealPricePerM2 = newQuarterInput.realPrice;
@@ -383,6 +540,7 @@ async function run(): Promise<void> {
   }
 
   if (modified) {
+    validateMarketReportPayload(fileData);
     fs.writeFileSync(targetPath, JSON.stringify(fileData, null, 2), 'utf8');
     console.log(`\n💾 Archivo ${targetPath} guardado y actualizado.`);
   } else {

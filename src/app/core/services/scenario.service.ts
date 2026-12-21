@@ -1,13 +1,140 @@
 import { Injectable, signal, computed, effect, inject } from '@angular/core';
 import { MortgageInputs, DEFAULT_MORTGAGE_INPUTS } from '../models/mortgage-inputs.model';
+import {
+  DEFAULT_RENOVATION_INPUTS,
+  RenovationCategoryCosts,
+  RenovationInputs,
+  RenovationQuality,
+} from '../models/renovation.model';
 import { Scenario } from '../models/scenario.model';
 import { MortgageCalculatorService } from './mortgage-calculator.service';
 
 const STORAGE_KEY_SCENARIOS = 'smp_scenarios_v1';
 const STORAGE_KEY_ACTIVE_ID = 'smp_active_id_v1';
+const STORAGE_KEY_THEME = 'pwa_ui_theme';
+
+export const MAX_SCENARIO_IMPORT_BYTES = 512 * 1024;
+export const MAX_SCENARIOS_COUNT = 50;
+
+const VALID_RENOVATION_QUALITIES = new Set<RenovationQuality>([
+  'none',
+  'basic',
+  'medium',
+  'high',
+  'custom',
+]);
+
+const RENOVATION_CATEGORY_KEYS: ReadonlyArray<keyof RenovationCategoryCosts> = [
+  'demolition',
+  'masonryAndPlaster',
+  'electrical',
+  'plumbing',
+  'hvac',
+  'windows',
+  'kitchen',
+  'bathrooms',
+  'flooring',
+  'painting',
+];
+
+const DANGEROUS_JSON_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function safeJsonParse(jsonStr: string): unknown {
+  if (typeof jsonStr !== 'string' || jsonStr.length === 0) {
+    return null;
+  }
+  const byteLength = new TextEncoder().encode(jsonStr).byteLength;
+  if (byteLength > MAX_SCENARIO_IMPORT_BYTES) {
+    return null;
+  }
+  return JSON.parse(jsonStr, (key: string, value: unknown) =>
+    DANGEROUS_JSON_KEYS.has(key) ? undefined : value
+  );
+}
+
+function coerceAndClampNumber(value: unknown, min: number, max: number, fallback: number): number {
+  let num: number;
+  if (typeof value === 'number') {
+    num = value;
+  } else if (typeof value === 'string' && value.trim() !== '') {
+    num = Number(value);
+  } else {
+    return fallback;
+  }
+
+  if (!Number.isFinite(num)) {
+    return fallback;
+  }
+
+  return Math.min(max, Math.max(min, num));
+}
+
+function normalizeRenovationDetails(raw: unknown, fallbackSqm: number): RenovationInputs {
+  const r = isPlainRecord(raw) ? raw : {};
+  const rawQuality = r['quality'];
+  const quality: RenovationQuality =
+    typeof rawQuality === 'string' && VALID_RENOVATION_QUALITIES.has(rawQuality as RenovationQuality)
+      ? (rawQuality as RenovationQuality)
+      : DEFAULT_RENOVATION_INPUTS.quality;
+
+  let customBreakdown: Partial<RenovationCategoryCosts> | undefined;
+  if (isPlainRecord(r['customBreakdown'])) {
+    const rawBreakdown = r['customBreakdown'];
+    const normalizedBreakdown: Partial<RenovationCategoryCosts> = {};
+    let hasAnyKey = false;
+    for (const key of RENOVATION_CATEGORY_KEYS) {
+      if (Object.prototype.hasOwnProperty.call(rawBreakdown, key)) {
+        const coerced = coerceAndClampNumber(rawBreakdown[key], 0, 50_000_000, -1);
+        if (coerced >= 0) {
+          normalizedBreakdown[key] = coerced;
+          hasAnyKey = true;
+        }
+      }
+    }
+    if (hasAnyKey) {
+      customBreakdown = normalizedBreakdown;
+    }
+  }
+
+  const normalized: RenovationInputs = {
+    enabled: typeof r['enabled'] === 'boolean' ? r['enabled'] : DEFAULT_RENOVATION_INPUTS.enabled,
+    squareMeters: Math.round(coerceAndClampNumber(r['squareMeters'], 1, 10_000, fallbackSqm)),
+    quality,
+    costPerSquareMeter: coerceAndClampNumber(
+      r['costPerSquareMeter'],
+      0,
+      50_000,
+      DEFAULT_RENOVATION_INPUTS.costPerSquareMeter
+    ),
+    vatRate: coerceAndClampNumber(r['vatRate'], 0, 100, DEFAULT_RENOVATION_INPUTS.vatRate),
+    icioRate: coerceAndClampNumber(r['icioRate'], 0, 100, DEFAULT_RENOVATION_INPUTS.icioRate),
+    financeRenovation:
+      typeof r['financeRenovation'] === 'boolean'
+        ? r['financeRenovation']
+        : DEFAULT_RENOVATION_INPUTS.financeRenovation,
+    renovationFinancingPercentage: coerceAndClampNumber(
+      r['renovationFinancingPercentage'],
+      0,
+      100,
+      DEFAULT_RENOVATION_INPUTS.renovationFinancingPercentage
+    ),
+    projectedMarketValuePerSqMeter: coerceAndClampNumber(
+      r['projectedMarketValuePerSqMeter'],
+      0,
+      100_000,
+      DEFAULT_RENOVATION_INPUTS.projectedMarketValuePerSqMeter
+    ),
+  };
+
+  if (customBreakdown) {
+    normalized.customBreakdown = customBreakdown;
+  }
+
+  return normalized;
 }
 
 @Injectable({
@@ -15,6 +142,7 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
 })
 export class ScenarioService {
   private readonly calculator = inject(MortgageCalculatorService);
+  private suppressNextPersistence = false;
 
   public readonly scenarios = signal<Scenario[]>(this.loadInitialScenarios());
   public readonly activeScenarioId = signal<string>(this.loadInitialActiveId());
@@ -50,6 +178,11 @@ export class ScenarioService {
     effect(() => {
       const list = this.scenarios();
       const activeId = this.activeScenarioId();
+      if (this.suppressNextPersistence) {
+        this.suppressNextPersistence = false;
+        this.removeStoredKeys();
+        return;
+      }
       try {
         if (typeof window !== 'undefined' && window.localStorage) {
           localStorage.setItem(STORAGE_KEY_SCENARIOS, JSON.stringify(list));
@@ -148,6 +281,26 @@ export class ScenarioService {
     this.activeScenarioId.set(defaultScenarios[0].id);
   }
 
+  public clearLocalData(): void {
+    this.suppressNextPersistence = true;
+    this.removeStoredKeys();
+    const defaultScenarios = this.getDefaultSeedScenarios();
+    this.scenarios.set(defaultScenarios);
+    this.activeScenarioId.set(defaultScenarios[0].id);
+  }
+
+  private removeStoredKeys(): void {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        localStorage.removeItem(STORAGE_KEY_SCENARIOS);
+        localStorage.removeItem(STORAGE_KEY_ACTIVE_ID);
+        localStorage.removeItem(STORAGE_KEY_THEME);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
   public exportScenariosJson(): string {
     return JSON.stringify(
       {
@@ -162,10 +315,16 @@ export class ScenarioService {
 
   public importScenariosJson(jsonStr: string): boolean {
     try {
-      const parsed: unknown = JSON.parse(jsonStr);
-      if (isPlainRecord(parsed) && Array.isArray(parsed['scenarios']) && parsed['scenarios'].length > 0) {
+      const parsed = safeJsonParse(jsonStr);
+      if (
+        isPlainRecord(parsed) &&
+        Array.isArray(parsed['scenarios']) &&
+        parsed['scenarios'].length > 0 &&
+        parsed['scenarios'].length <= MAX_SCENARIOS_COUNT
+      ) {
+        const seenIds = new Set<string>();
         const validatedScenarios: Scenario[] = parsed['scenarios'].map((item: unknown, index: number) =>
-          this.normalizeScenario(item, `Piso importado ${index + 1}`)
+          this.normalizeScenario(item, `Piso importado ${index + 1}`, seenIds)
         );
 
         this.scenarios.set(validatedScenarios);
@@ -183,11 +342,14 @@ export class ScenarioService {
       if (typeof window !== 'undefined' && window.localStorage) {
         const stored = localStorage.getItem(STORAGE_KEY_SCENARIOS);
         if (stored) {
-          const parsed: unknown = JSON.parse(stored);
+          const parsed = safeJsonParse(stored);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed.map((item: unknown, index: number) =>
-              this.normalizeScenario(item, `Piso ${index + 1}`)
-            );
+            const seenIds = new Set<string>();
+            return parsed
+              .slice(0, MAX_SCENARIOS_COUNT)
+              .map((item: unknown, index: number) =>
+                this.normalizeScenario(item, `Piso ${index + 1}`, seenIds)
+              );
           }
         }
       }
@@ -197,50 +359,155 @@ export class ScenarioService {
     return this.getDefaultSeedScenarios();
   }
 
-  private normalizeScenario(raw: unknown, fallbackName: string): Scenario {
+  private normalizeScenario(raw: unknown, fallbackName: string, seenIds?: Set<string>): Scenario {
     const record = isPlainRecord(raw) ? raw : {};
     const rawId = record['id'];
     const rawName = record['name'];
     const rawNotes = record['notes'];
     const rawCreatedAt = record['createdAt'];
-    const rawInputs = isPlainRecord(record['inputs']) ? (record['inputs'] as Partial<MortgageInputs>) : {};
+    const rawInputs = isPlainRecord(record['inputs']) ? record['inputs'] : {};
+
+    let id =
+      typeof rawId === 'string' && rawId.trim().length > 0 && rawId.trim().length <= 128
+        ? rawId.trim()
+        : this.generateId();
+    if (seenIds) {
+      if (seenIds.has(id)) {
+        id = this.generateId();
+      }
+      seenIds.add(id);
+    }
+
+    const name =
+      typeof rawName === 'string' && rawName.trim().length > 0
+        ? rawName.trim().slice(0, 120)
+        : fallbackName;
+    const notes = typeof rawNotes === 'string' ? rawNotes.slice(0, 2_000) : undefined;
+    const createdAt =
+      typeof rawCreatedAt === 'number' && Number.isFinite(rawCreatedAt) && rawCreatedAt > 0
+        ? rawCreatedAt
+        : Date.now();
+
+    const builtSquareMeters = Math.round(
+      coerceAndClampNumber(rawInputs['builtSquareMeters'], 1, 10_000, 120)
+    );
+
+    const hasRenovationDetails = isPlainRecord(rawInputs['renovationDetails']);
+    const renovationDetails = hasRenovationDetails
+      ? normalizeRenovationDetails(rawInputs['renovationDetails'], builtSquareMeters)
+      : rawInputs['renovationBudget'] !== undefined
+        ? undefined
+        : { ...DEFAULT_RENOVATION_INPUTS };
+
+    const inputs: MortgageInputs = {
+      purchasePrice: coerceAndClampNumber(
+        rawInputs['purchasePrice'],
+        0,
+        100_000_000,
+        DEFAULT_MORTGAGE_INPUTS.purchasePrice
+      ),
+      financingPercentage: coerceAndClampNumber(
+        rawInputs['financingPercentage'],
+        0,
+        100,
+        DEFAULT_MORTGAGE_INPUTS.financingPercentage
+      ),
+      loanTermYears: Math.round(
+        coerceAndClampNumber(rawInputs['loanTermYears'], 1, 50, DEFAULT_MORTGAGE_INPUTS.loanTermYears)
+      ),
+      interestRateTin: coerceAndClampNumber(
+        rawInputs['interestRateTin'],
+        0,
+        100,
+        DEFAULT_MORTGAGE_INPUTS.interestRateTin
+      ),
+      builtSquareMeters,
+      propertyTaxRegime: rawInputs['propertyTaxRegime'] === 'new_build' ? 'new_build' : 'resale',
+      itpRate: coerceAndClampNumber(rawInputs['itpRate'], 0, 100, DEFAULT_MORTGAGE_INPUTS.itpRate),
+      newBuildVatRate: coerceAndClampNumber(
+        rawInputs['newBuildVatRate'],
+        0,
+        100,
+        DEFAULT_MORTGAGE_INPUTS.newBuildVatRate
+      ),
+      newBuildAjdRate: coerceAndClampNumber(
+        rawInputs['newBuildAjdRate'],
+        0,
+        100,
+        DEFAULT_MORTGAGE_INPUTS.newBuildAjdRate
+      ),
+      notaryFee: coerceAndClampNumber(
+        rawInputs['notaryFee'],
+        0,
+        1_000_000,
+        DEFAULT_MORTGAGE_INPUTS.notaryFee
+      ),
+      registryFee: coerceAndClampNumber(
+        rawInputs['registryFee'],
+        0,
+        1_000_000,
+        DEFAULT_MORTGAGE_INPUTS.registryFee
+      ),
+      managementFee: coerceAndClampNumber(
+        rawInputs['managementFee'],
+        0,
+        1_000_000,
+        DEFAULT_MORTGAGE_INPUTS.managementFee
+      ),
+      appraisalFee: coerceAndClampNumber(
+        rawInputs['appraisalFee'],
+        0,
+        1_000_000,
+        DEFAULT_MORTGAGE_INPUTS.appraisalFee
+      ),
+      renovationBudget: coerceAndClampNumber(
+        rawInputs['renovationBudget'],
+        0,
+        50_000_000,
+        DEFAULT_MORTGAGE_INPUTS.renovationBudget
+      ),
+      communityFeeMonthly: coerceAndClampNumber(rawInputs['communityFeeMonthly'], 0, 100_000, 0),
+      ibiAnnual: coerceAndClampNumber(rawInputs['ibiAnnual'], 0, 1_000_000, 0),
+      homeInsuranceAnnual: coerceAndClampNumber(rawInputs['homeInsuranceAnnual'], 0, 1_000_000, 0),
+      lifeInsuranceAnnual: coerceAndClampNumber(rawInputs['lifeInsuranceAnnual'], 0, 1_000_000, 0),
+      renovationDetails,
+      financeRenovation:
+        typeof rawInputs['financeRenovation'] === 'boolean'
+          ? rawInputs['financeRenovation']
+          : DEFAULT_MORTGAGE_INPUTS.financeRenovation,
+      renovationFinancingPercentage: coerceAndClampNumber(
+        rawInputs['renovationFinancingPercentage'],
+        0,
+        100,
+        DEFAULT_MORTGAGE_INPUTS.renovationFinancingPercentage ?? 0
+      ),
+      projectedMarketValuePerSqMeter: coerceAndClampNumber(
+        rawInputs['projectedMarketValuePerSqMeter'],
+        0,
+        100_000,
+        DEFAULT_MORTGAGE_INPUTS.projectedMarketValuePerSqMeter ?? 7300
+      ),
+      availableSavings: coerceAndClampNumber(
+        rawInputs['availableSavings'],
+        0,
+        100_000_000,
+        DEFAULT_MORTGAGE_INPUTS.availableSavings
+      ),
+      annualNetIncome: coerceAndClampNumber(
+        rawInputs['annualNetIncome'],
+        0,
+        100_000_000,
+        DEFAULT_MORTGAGE_INPUTS.annualNetIncome
+      ),
+    };
 
     return {
-      id: typeof rawId === 'string' && rawId.trim() ? rawId : this.generateId(),
-      name: typeof rawName === 'string' && rawName.trim() ? rawName : fallbackName,
-      notes: typeof rawNotes === 'string' ? rawNotes : undefined,
-      createdAt: typeof rawCreatedAt === 'number' && Number.isFinite(rawCreatedAt) ? rawCreatedAt : Date.now(),
+      id,
+      name,
+      notes,
+      createdAt,
       updatedAt: Date.now(),
-      inputs: {
-        ...DEFAULT_MORTGAGE_INPUTS,
-        ...rawInputs,
-        builtSquareMeters: rawInputs.builtSquareMeters ?? 120,
-        propertyTaxRegime: rawInputs.propertyTaxRegime === 'new_build' ? 'new_build' : 'resale',
-        newBuildVatRate:
-          typeof rawInputs.newBuildVatRate === 'number' && Number.isFinite(rawInputs.newBuildVatRate)
-            ? Math.max(0, rawInputs.newBuildVatRate)
-            : DEFAULT_MORTGAGE_INPUTS.newBuildVatRate,
-        newBuildAjdRate:
-          typeof rawInputs.newBuildAjdRate === 'number' && Number.isFinite(rawInputs.newBuildAjdRate)
-            ? Math.max(0, rawInputs.newBuildAjdRate)
-            : DEFAULT_MORTGAGE_INPUTS.newBuildAjdRate,
-        communityFeeMonthly:
-          typeof rawInputs.communityFeeMonthly === 'number' && Number.isFinite(rawInputs.communityFeeMonthly)
-            ? Math.max(0, rawInputs.communityFeeMonthly)
-            : 0,
-        ibiAnnual:
-          typeof rawInputs.ibiAnnual === 'number' && Number.isFinite(rawInputs.ibiAnnual)
-            ? Math.max(0, rawInputs.ibiAnnual)
-            : 0,
-        homeInsuranceAnnual:
-          typeof rawInputs.homeInsuranceAnnual === 'number' && Number.isFinite(rawInputs.homeInsuranceAnnual)
-            ? Math.max(0, rawInputs.homeInsuranceAnnual)
-            : 0,
-        lifeInsuranceAnnual:
-          typeof rawInputs.lifeInsuranceAnnual === 'number' && Number.isFinite(rawInputs.lifeInsuranceAnnual)
-            ? Math.max(0, rawInputs.lifeInsuranceAnnual)
-            : 0,
-      },
+      inputs,
     };
   }
 
@@ -301,7 +568,7 @@ export class ScenarioService {
   }
 
   private generateId(): string {
-    return 'sc_' + Math.random().toString(36).substring(2, 9) + '_' + Date.now().toString(36);
+    return `sc_${crypto.randomUUID()}`;
   }
 }
 

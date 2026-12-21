@@ -124,28 +124,42 @@
         <span>Importar escenarios (JSON)</span>
         <input type="file" accept=".json" (change)="onFileImport($event)" class="hidden" />
       </label>
-      <button
-        type="button"
-        (click)="resetAll()"
-        class="smp-action-btn smp-action-btn--warning min-h-11 px-3 py-2 font-medium rounded-lg inline-flex items-center gap-1.5 sm:ml-auto"
-      >
-        <span aria-hidden="true">🔄</span>
-        <span>Restablecer a valores iniciales</span>
-      </button>
+      <div class="flex flex-wrap items-center gap-2 sm:ml-auto">
+        <button
+          type="button"
+          (click)="resetAll()"
+          class="smp-action-btn smp-action-btn--warning min-h-11 px-3 py-2 font-medium rounded-lg inline-flex items-center gap-1.5"
+        >
+          <span aria-hidden="true">🔄</span>
+          <span>Restablecer a valores iniciales</span>
+        </button>
+        <button
+          type="button"
+          (click)="requestClearLocalData()"
+          class="smp-action-btn smp-action-btn--danger min-h-11 px-3 py-2 font-medium rounded-lg inline-flex items-center gap-1.5"
+        >
+          <span aria-hidden="true">🧹</span>
+          <span>Borrar datos locales</span>
+        </button>
+      </div>
     </div>
   }
 </div>
 
 <pwa-modal
   [isOpen]="confirmModalMode() !== null"
-  [title]="confirmModalMode() === 'delete' ? 'Eliminar escenario' : 'Restablecer escenarios'"
-  [subtitle]="confirmModalMode() === 'delete' ? 'Esta acción no se puede deshacer' : 'Se restaurarán Piso A y Piso B predeterminados'"
+  [title]="modalTitle()"
+  [subtitle]="modalSubtitle()"
   maxWidth="28rem"
   (close)="closeConfirmModal()"
 >
   @if (confirmModalMode() === 'delete') {
     <p class="text-sm smp-text-secondary m-0">
       ¿Estás seguro de eliminar el escenario <strong class="smp-text-primary">"{{ activeScenario().name }}"</strong>?
+    </p>
+  } @else if (confirmModalMode() === 'clear') {
+    <p class="text-sm smp-text-secondary m-0">
+      Se eliminarán los escenarios y preferencias guardados en el almacenamiento local (<code class="smp-text-primary">localStorage</code>) de este navegador y se mostrarán los valores predeterminados en memoria.
     </p>
   } @else {
     <p class="text-sm smp-text-secondary m-0">
@@ -166,7 +180,7 @@
       class="pwa-btn pwa-btn--danger min-h-11"
       (click)="confirmModalAction()"
     >
-      {{ confirmModalMode() === 'delete' ? 'Eliminar' : 'Restablecer' }}
+      {{ modalConfirmLabel() }}
     </button>
   </div>
 </pwa-modal>

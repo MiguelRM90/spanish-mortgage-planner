@@ -7,24 +7,59 @@ on:
   workflow_dispatch: # Permite ejecución manual con un clic desde GitHub
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   update-data:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout del repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Instalar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
       - name: Ejecutar script ETL de actualización
         run: |
           node --experimental-strip-types scripts/update-market-data.ts
+
+      - name: Validar esquema y diff del JSON actualizado
+        run: |
+          unexpected=$(git status --porcelain | grep -v 'public/data/guindalera-market-data.json' || true)
+          if [ -n "$unexpected" ]; then
+            echo "Unexpected modified files detected:"
+            echo "$unexpected"
+            exit 1
+          fi
+
+          if ! git diff --quiet public/data/guindalera-market-data.json; then
+            changed_lines=$(git diff --numstat public/data/guindalera-market-data.json | awk '{print $1 + $2}')
+            if [ "$changed_lines" -gt 80 ]; then
+              echo "Diff too large ($changed_lines changed lines; limit 80)."
+              exit 1
+            fi
+
+            node -e '
+              const fs = require("fs");
+              const data = JSON.parse(fs.readFileSync("public/data/guindalera-market-data.json", "utf8"));
+              if (data.postalCode !== "28028") throw new Error("Invalid postalCode");
+              if (!data.euribor || !Number.isFinite(data.euribor.currentMonthly) || data.euribor.currentMonthly < -5 || data.euribor.currentMonthly > 20) {
+                throw new Error("Invalid euribor.currentMonthly");
+              }
+              if (!Number.isFinite(data.currentRealPricePerM2) || data.currentRealPricePerM2 < 2000 || data.currentRealPricePerM2 > 25000) {
+                throw new Error("Invalid currentRealPricePerM2");
+              }
+              if (!Array.isArray(data.historicalSeries) || data.historicalSeries.length < 18) {
+                throw new Error("Invalid historicalSeries length");
+              }
+            '
+          fi
 
       - name: Commit y Push de datos actualizados (si hay cambios)
         run: |

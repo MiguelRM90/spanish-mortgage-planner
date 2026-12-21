@@ -15,9 +15,10 @@ export class MortgageCalculatorService {
    * Calculates the rounded monthly French amortization payment for a given loan capital, term, and annual TIN rate.
    */
   public calculateMonthlyPayment(loanCapital: number, loanTermYears: number, interestRateTin: number): number {
-    const capital = Math.max(0, loanCapital || 0);
-    const totalMonths = Math.round(Math.max(1, loanTermYears || 1) * 12);
-    const monthlyRate = Math.max(0, interestRateTin || 0) / 100 / 12;
+    const capital = Math.max(0, Number.isFinite(loanCapital) ? loanCapital : 0);
+    const clampedYears = this.clampLoanTermYears(loanTermYears);
+    const totalMonths = Math.round(clampedYears * 12);
+    const monthlyRate = Math.max(0, Number.isFinite(interestRateTin) ? interestRateTin : 0) / 100 / 12;
     return this.round(this.computeRawMonthlyPayment(capital, totalMonths, monthlyRate));
   }
 
@@ -26,10 +27,10 @@ export class MortgageCalculatorService {
    * risk diagnostics and equity creation.
    */
   public calculate(inputs: MortgageInputs): MortgageResults {
-    const purchasePrice = Math.max(0, inputs.purchasePrice || 0);
-    const financingPercentage = Math.max(0, Math.min(100, inputs.financingPercentage || 0));
-    const loanTermYears = Math.max(1, inputs.loanTermYears || 1);
-    const interestRateTin = Math.max(0, inputs.interestRateTin || 0);
+    const purchasePrice = Math.max(0, Number.isFinite(inputs.purchasePrice) ? inputs.purchasePrice : 0);
+    const financingPercentage = Math.max(0, Math.min(100, Number.isFinite(inputs.financingPercentage) ? inputs.financingPercentage : 0));
+    const loanTermYears = this.clampLoanTermYears(inputs.loanTermYears);
+    const interestRateTin = Math.max(0, Number.isFinite(inputs.interestRateTin) ? inputs.interestRateTin : 0);
 
     const propertyTaxRegime: PropertyTaxRegime =
       inputs.propertyTaxRegime === 'new_build' ? 'new_build' : 'resale';
@@ -138,8 +139,9 @@ export class MortgageCalculatorService {
   public generateAmortizationSchedule(inputs: MortgageInputs): AmortizationPeriod[] {
     const results = this.calculate(inputs);
     const loanCapital = results.totalLoanCapital;
-    const totalMonths = Math.round(inputs.loanTermYears * 12);
-    const monthlyRate = inputs.interestRateTin / 100 / 12;
+    const clampedYears = this.clampLoanTermYears(inputs.loanTermYears);
+    const totalMonths = Math.round(clampedYears * 12);
+    const monthlyRate = Math.max(0, Number.isFinite(inputs.interestRateTin) ? inputs.interestRateTin : 0) / 100 / 12;
 
     if (loanCapital <= 0 || totalMonths <= 0) {
       return [];
@@ -285,6 +287,13 @@ export class MortgageCalculatorService {
     }
     const factor = Math.pow(1 + monthlyRate, totalMonths);
     return (loanCapital * monthlyRate * factor) / (factor - 1);
+  }
+
+  private clampLoanTermYears(value: number | undefined): number {
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+      return 1;
+    }
+    return Math.min(50, Math.max(1, value));
   }
 
   private sanitizeNonNegative(value: number | undefined, fallback: number): number {

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { MortgageInputs } from '../models/mortgage-inputs.model';
+import { MortgageInputs, PropertyTaxRegime } from '../models/mortgage-inputs.model';
 import { MortgageResults, PaymentDiagnosis, LiquidityDiagnosis } from '../models/mortgage-results.model';
 import { AmortizationPeriod, YearlyAmortizationSummary } from '../models/amortization-schedule.model';
 import { RenovationCalculatorService } from './renovation-calculator.service';
@@ -31,18 +31,33 @@ export class MortgageCalculatorService {
     const loanTermYears = Math.max(1, inputs.loanTermYears || 1);
     const interestRateTin = Math.max(0, inputs.interestRateTin || 0);
 
-    const itpRate = Math.max(0, inputs.itpRate || 0);
-    const notaryFee = Math.max(0, inputs.notaryFee || 0);
-    const registryFee = Math.max(0, inputs.registryFee || 0);
-    const managementFee = Math.max(0, inputs.managementFee || 0);
-    const appraisalFee = Math.max(0, inputs.appraisalFee || 0);
+    const propertyTaxRegime: PropertyTaxRegime =
+      inputs.propertyTaxRegime === 'new_build' ? 'new_build' : 'resale';
+    const itpRate = this.sanitizeNonNegative(inputs.itpRate, 6.0);
+    const newBuildVatRate = this.sanitizeNonNegative(inputs.newBuildVatRate, 10.0);
+    const newBuildAjdRate = this.sanitizeNonNegative(inputs.newBuildAjdRate, 0.75);
 
-    const availableSavings = Math.max(0, inputs.availableSavings || 0);
-    const annualNetIncome = Math.max(0, inputs.annualNetIncome || 0);
+    const notaryFee = this.sanitizeNonNegative(inputs.notaryFee, 0);
+    const registryFee = this.sanitizeNonNegative(inputs.registryFee, 0);
+    const managementFee = this.sanitizeNonNegative(inputs.managementFee, 0);
+    const appraisalFee = this.sanitizeNonNegative(inputs.appraisalFee, 0);
 
-    // 1. Purchase expenses
-    const itpAmount = purchasePrice * (itpRate / 100);
-    const totalPurchaseExpenses = itpAmount + notaryFee + registryFee + managementFee + appraisalFee;
+    const communityFeeMonthly = this.sanitizeNonNegative(inputs.communityFeeMonthly, 0);
+    const ibiAnnual = this.sanitizeNonNegative(inputs.ibiAnnual, 0);
+    const homeInsuranceAnnual = this.sanitizeNonNegative(inputs.homeInsuranceAnnual, 0);
+    const lifeInsuranceAnnual = this.sanitizeNonNegative(inputs.lifeInsuranceAnnual, 0);
+
+    const availableSavings = this.sanitizeNonNegative(inputs.availableSavings, 0);
+    const annualNetIncome = this.sanitizeNonNegative(inputs.annualNetIncome, 0);
+
+    // 1. Purchase taxes and expenses by regime (Madrid: resale = ITP only; new build = IVA + deed AJD)
+    const isNewBuild = propertyTaxRegime === 'new_build';
+    const itpAmount = isNewBuild ? 0 : purchasePrice * (itpRate / 100);
+    const newBuildVatAmount = isNewBuild ? purchasePrice * (newBuildVatRate / 100) : 0;
+    const newBuildAjdAmount = isNewBuild ? purchasePrice * (newBuildAjdRate / 100) : 0;
+    const totalPurchaseTaxAmount = itpAmount + newBuildVatAmount + newBuildAjdAmount;
+    const effectivePurchaseTaxRate = isNewBuild ? newBuildVatRate + newBuildAjdRate : itpRate;
+    const totalPurchaseExpenses = totalPurchaseTaxAmount + notaryFee + registryFee + managementFee + appraisalFee;
 
     // 2. Renovation calculations
     const renovationResults = this.resolveRenovationResults(inputs, purchasePrice, totalPurchaseExpenses);
@@ -68,11 +83,15 @@ export class MortgageCalculatorService {
     const liquidityDifference = availableSavings - totalInitialCapitalNeeded;
     const unfundedInitialCashGap = liquidityDifference < 0 ? Math.abs(liquidityDifference) : 0;
 
-    // 5. Risk Ratios and Diagnostics
+    // 5. Risk Ratios, Recurring Housing Expenses, and Diagnostics
     const monthlyNetIncome = annualNetIncome / 12;
     const recommendedDebtLimit = monthlyNetIncome * 0.35;
     const debtToIncomeRatio = monthlyNetIncome > 0 ? (monthlyPayment / monthlyNetIncome) * 100 : 0;
-    const netDisposableIncome = monthlyNetIncome - monthlyPayment;
+    const monthlyFixedHousingExpenses =
+      communityFeeMonthly + (ibiAnnual + homeInsuranceAnnual + lifeInsuranceAnnual) / 12;
+    const totalMonthlyHousingOutlay = monthlyPayment + monthlyFixedHousingExpenses;
+    const totalHousingEffortRatio = monthlyNetIncome > 0 ? (totalMonthlyHousingOutlay / monthlyNetIncome) * 100 : 0;
+    const netDisposableIncome = monthlyNetIncome - totalMonthlyHousingOutlay;
 
     const paymentDiagnosis: PaymentDiagnosis = debtToIncomeRatio <= 35 ? 'APPROVED' : 'RISK';
     const liquidityDiagnosis: LiquidityDiagnosis = liquidityDifference >= 0 ? 'SUFFICIENT' : 'INSUFFICIENT';
@@ -84,8 +103,13 @@ export class MortgageCalculatorService {
       monthlyPayment: this.round(monthlyPayment),
       totalInterest: this.round(totalInterest),
       totalLoanCost: this.round(totalLoanCost),
+      propertyTaxRegime,
       downPayment: this.round(downPayment),
       itpAmount: this.round(itpAmount),
+      newBuildVatAmount: this.round(newBuildVatAmount),
+      newBuildAjdAmount: this.round(newBuildAjdAmount),
+      totalPurchaseTaxAmount: this.round(totalPurchaseTaxAmount),
+      effectivePurchaseTaxRate: this.round(effectivePurchaseTaxRate),
       totalPurchaseExpenses: this.round(totalPurchaseExpenses),
       unfinancedRenovationAmount: this.round(unfinancedRenovationAmount),
       totalInitialCapitalNeeded: this.round(totalInitialCapitalNeeded),
@@ -99,6 +123,9 @@ export class MortgageCalculatorService {
       monthlyNetIncome: this.round(monthlyNetIncome),
       recommendedDebtLimit: this.round(recommendedDebtLimit),
       debtToIncomeRatio: this.round(debtToIncomeRatio),
+      monthlyFixedHousingExpenses: this.round(monthlyFixedHousingExpenses),
+      totalMonthlyHousingOutlay: this.round(totalMonthlyHousingOutlay),
+      totalHousingEffortRatio: this.round(totalHousingEffortRatio),
       netDisposableIncome: this.round(netDisposableIncome),
       paymentDiagnosis,
       liquidityDiagnosis,
@@ -258,6 +285,10 @@ export class MortgageCalculatorService {
     }
     const factor = Math.pow(1 + monthlyRate, totalMonths);
     return (loanCapital * monthlyRate * factor) / (factor - 1);
+  }
+
+  private sanitizeNonNegative(value: number | undefined, fallback: number): number {
+    return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : fallback;
   }
 
   private round(value: number): number {

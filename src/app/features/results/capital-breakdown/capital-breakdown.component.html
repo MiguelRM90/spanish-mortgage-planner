@@ -67,17 +67,30 @@
       <table class="smp-breakdown-table w-full text-left text-xs border-collapse">
         <thead>
           <tr class="border-b smp-text-secondary font-semibold text-[11px]">
-            <th class="py-1.5 pr-2">Concepto</th>
-            <th class="py-1.5 px-2 text-right">Porcentaje / Base</th>
-            <th class="py-1.5 pl-2 text-right">Importe</th>
+            <th scope="col" class="py-1.5 pr-2">Concepto</th>
+            <th scope="col" class="py-1.5 px-2 text-right">Porcentaje / Base</th>
+            <th scope="col" class="py-1.5 pl-2 text-right">Importe</th>
           </tr>
         </thead>
         <tbody class="smp-divide-subtle smp-text-primary">
-          <tr>
-            <td class="py-1.5 pr-2 font-medium">ITP (Impuesto Transmisiones Madrid)</td>
-            <td class="py-1.5 px-2 text-right smp-text-secondary">{{ inputs().itpRate }}% sobre compra</td>
-            <td class="py-1.5 pl-2 text-right font-semibold smp-text-primary tabular-nums">{{ results().itpAmount | currencyFormat }}</td>
-          </tr>
+          @if (inputs().propertyTaxRegime === 'new_build') {
+            <tr>
+              <td class="py-1.5 pr-2 font-medium">IVA Vivienda Obra Nueva</td>
+              <td class="py-1.5 px-2 text-right smp-text-secondary">{{ inputs().newBuildVatRate | number:'1.0-2' }}% sobre compra</td>
+              <td class="py-1.5 pl-2 text-right font-semibold smp-text-primary tabular-nums">{{ results().newBuildVatAmount | currencyFormat }}</td>
+            </tr>
+            <tr>
+              <td class="py-1.5 pr-2 font-medium">AJD Escritura Compraventa (Madrid)</td>
+              <td class="py-1.5 px-2 text-right smp-text-secondary">{{ inputs().newBuildAjdRate | number:'1.2-2' }}% sobre compra</td>
+              <td class="py-1.5 pl-2 text-right font-semibold smp-text-primary tabular-nums">{{ results().newBuildAjdAmount | currencyFormat }}</td>
+            </tr>
+          } @else {
+            <tr>
+              <td class="py-1.5 pr-2 font-medium">ITP (Impuesto Transmisiones Madrid)</td>
+              <td class="py-1.5 px-2 text-right smp-text-secondary">{{ inputs().itpRate | number:'1.0-2' }}% sobre compra</td>
+              <td class="py-1.5 pl-2 text-right font-semibold smp-text-primary tabular-nums">{{ results().itpAmount | currencyFormat }}</td>
+            </tr>
+          }
           <tr>
             <td class="py-1.5 pr-2 font-medium">Arancel de Notaría</td>
             <td class="py-1.5 px-2 text-right smp-text-secondary">Escritura pública</td>
@@ -100,7 +113,9 @@
           </tr>
           <tr class="font-semibold smp-row-subtle">
             <td class="py-2 pr-2 smp-text-primary">Subtotal Gastos e Impuestos</td>
-            <td class="py-2 px-2 text-right smp-text-secondary">Escrituración e ITP</td>
+            <td class="py-2 px-2 text-right smp-text-secondary">
+              {{ inputs().propertyTaxRegime === 'new_build' ? 'Escrituración, IVA y AJD' : 'Escrituración e ITP' }}
+            </td>
             <td class="py-2 pl-2 text-right smp-text-brand tabular-nums">{{ results().totalPurchaseExpenses | currencyFormat }}</td>
           </tr>
           @if (results().renovationResults.totalRenovationCost > 0) {

@@ -23,7 +23,12 @@ export class MarketObservatoryComponent {
   public readonly report = this.marketDataService.report;
   public readonly probeAskingPrice = signal<number>(600000);
   public readonly probeDiscountPercent = signal<number>(8.6);
-  public readonly effectiveTaxRate = computed(() => this.scenarioService.activeScenario().inputs.itpRate);
+  public readonly effectiveTaxRate = computed(
+    () => this.scenarioService.activeResults().effectivePurchaseTaxRate
+  );
+  public readonly isNewBuild = computed(
+    () => this.scenarioService.activeScenario().inputs.propertyTaxRegime === 'new_build'
+  );
 
   public readonly offerCalculation = computed(() => {
     return this.marketDataService.calculateRecommendedOffer(

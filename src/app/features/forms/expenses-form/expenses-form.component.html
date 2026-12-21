@@ -12,7 +12,7 @@
       </div>
       <div class="min-w-0">
         <h2 class="text-sm font-bold smp-text-primary">Gastos e Impuestos de Compraventa</h2>
-        <p class="text-xs smp-text-secondary">ITP de Madrid (6% o 4%) y aranceles notariales y registrales</p>
+        <p class="text-xs smp-text-secondary">Segunda mano (ITP) u Obra nueva (IVA + AJD), aranceles y gastos fijos</p>
       </div>
     </div>
 
@@ -37,41 +37,151 @@
   </button>
 
   <div id="form-panel-expenses" [hidden]="!isExpanded()" class="space-y-4 pt-3 border-t smp-border-subtle">
-    <!-- ITP (Comunidad de Madrid) -->
+    <!-- Régimen Fiscal: Segunda Mano (ITP) vs Obra Nueva (IVA + AJD) -->
     <div class="space-y-1.5">
-      <div class="flex items-center justify-between gap-2">
-        <span id="smp-itp-rate-label" class="text-xs font-semibold smp-text-secondary">
-          ITP (Impuesto Transmisiones Patrimoniales)
-        </span>
-        <span class="text-xs font-bold smp-text-primary tabular-nums whitespace-nowrap">
-          {{ results().itpAmount | currencyFormat }} ({{ inputs().itpRate }}%)
-        </span>
-      </div>
-      <p class="smp-inline-hint">General Madrid: 6% · Reducido (familia numerosa o jóvenes): 4%</p>
-
-      <div class="grid grid-cols-2 gap-2" role="group" aria-labelledby="smp-itp-rate-label">
+      <span id="smp-tax-regime-label" class="text-xs font-semibold smp-text-secondary block">
+        Régimen Fiscal de la Vivienda
+      </span>
+      <div class="grid grid-cols-2 gap-2" role="group" aria-labelledby="smp-tax-regime-label">
         <button
           type="button"
-          (click)="onFieldChange('itpRate', 6.0)"
-          [attr.aria-pressed]="inputs().itpRate === 6.0"
+          (click)="onRegimeChange('resale')"
+          [attr.aria-pressed]="inputs().propertyTaxRegime === 'resale'"
           class="smp-choice-card min-h-11 px-3 py-2.5 text-xs font-semibold rounded-lg text-left transition-colors flex items-center justify-between gap-1"
-          [class.smp-choice-card--brand]="inputs().itpRate === 6.0"
+          [class.smp-choice-card--brand]="inputs().propertyTaxRegime === 'resale'"
         >
-          <span>Madrid General</span>
-          <span class="font-bold">6%</span>
+          <span>Segunda Mano</span>
+          <span class="font-bold">ITP</span>
         </button>
         <button
           type="button"
-          (click)="onFieldChange('itpRate', 4.0)"
-          [attr.aria-pressed]="inputs().itpRate === 4.0"
+          (click)="onRegimeChange('new_build')"
+          [attr.aria-pressed]="inputs().propertyTaxRegime === 'new_build'"
           class="smp-choice-card min-h-11 px-3 py-2.5 text-xs font-semibold rounded-lg text-left transition-colors flex items-center justify-between gap-1"
-          [class.smp-choice-card--brand]="inputs().itpRate === 4.0"
+          [class.smp-choice-card--brand]="inputs().propertyTaxRegime === 'new_build'"
         >
-          <span>Reducido / Fam. Num.</span>
-          <span class="font-bold">4%</span>
+          <span>Obra Nueva</span>
+          <span class="font-bold">IVA + AJD</span>
         </button>
       </div>
     </div>
+
+    <!-- Impuestos según régimen (Comunidad de Madrid) -->
+    @if (inputs().propertyTaxRegime === 'resale') {
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span id="smp-itp-rate-label" class="text-xs font-semibold smp-text-secondary">
+            ITP (Impuesto Transmisiones Patrimoniales)
+          </span>
+          <span class="text-xs font-bold smp-text-primary tabular-nums whitespace-nowrap">
+            {{ results().itpAmount | currencyFormat }} ({{ inputs().itpRate }}%)
+          </span>
+        </div>
+        <p class="smp-inline-hint">General Madrid: 6% · Reducido (familia numerosa o jóvenes): 4% · Exento de AJD variable</p>
+
+        <div class="grid grid-cols-2 gap-2" role="group" aria-labelledby="smp-itp-rate-label">
+          <button
+            type="button"
+            (click)="onItpRateChange(6.0)"
+            [attr.aria-pressed]="inputs().itpRate === 6.0"
+            class="smp-choice-card min-h-11 px-3 py-2.5 text-xs font-semibold rounded-lg text-left transition-colors flex items-center justify-between gap-1"
+            [class.smp-choice-card--brand]="inputs().itpRate === 6.0"
+          >
+            <span>Madrid General</span>
+            <span class="font-bold">6%</span>
+          </button>
+          <button
+            type="button"
+            (click)="onItpRateChange(4.0)"
+            [attr.aria-pressed]="inputs().itpRate === 4.0"
+            class="smp-choice-card min-h-11 px-3 py-2.5 text-xs font-semibold rounded-lg text-left transition-colors flex items-center justify-between gap-1"
+            [class.smp-choice-card--brand]="inputs().itpRate === 4.0"
+          >
+            <span>Reducido / Fam. Num.</span>
+            <span class="font-bold">4%</span>
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span id="smp-new-build-tax-label" class="text-xs font-semibold smp-text-secondary">
+            Impuestos Obra Nueva (IVA + AJD)
+          </span>
+          <span class="text-xs font-bold smp-text-primary tabular-nums whitespace-nowrap">
+            {{ results().totalPurchaseTaxAmount | currencyFormat }} ({{ results().effectivePurchaseTaxRate | number:'1.1-2' }}%)
+          </span>
+        </div>
+        <p class="smp-inline-hint">
+          Vivienda nueva en Madrid: IVA 10% + AJD escritura de compraventa (0,75% general · 0,40% reducido). El AJD hipotecario lo asume el banco.
+        </p>
+
+        <div class="grid grid-cols-2 gap-2" role="group" aria-label="Tipo de AJD Obra Nueva en Madrid">
+          <button
+            type="button"
+            (click)="onNewBuildAjdPreset(0.75)"
+            [attr.aria-pressed]="inputs().newBuildAjdRate === 0.75"
+            class="smp-choice-card min-h-11 px-3 py-2.5 text-xs font-semibold rounded-lg text-left transition-colors flex items-center justify-between gap-1"
+            [class.smp-choice-card--brand]="inputs().newBuildAjdRate === 0.75"
+          >
+            <span>AJD General</span>
+            <span class="font-bold">0,75%</span>
+          </button>
+          <button
+            type="button"
+            (click)="onNewBuildAjdPreset(0.4)"
+            [attr.aria-pressed]="inputs().newBuildAjdRate === 0.4"
+            class="smp-choice-card min-h-11 px-3 py-2.5 text-xs font-semibold rounded-lg text-left transition-colors flex items-center justify-between gap-1"
+            [class.smp-choice-card--brand]="inputs().newBuildAjdRate === 0.4"
+          >
+            <span>AJD Reducido</span>
+            <span class="font-bold">0,40%</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div class="space-y-1">
+            <label for="smp-tax-new-vat" class="text-[11px] font-semibold smp-text-secondary block">IVA Obra Nueva (%)</label>
+            <input
+              id="smp-tax-new-vat"
+              type="number"
+              inputmode="decimal"
+              enterkeyhint="done"
+              [value]="getFieldDisplayValue('newBuildVatRate')"
+              (focus)="onFieldFocus('newBuildVatRate', $event)"
+              (input)="onFieldInput('newBuildVatRate', $event)"
+              (blur)="commitFieldDraft('newBuildVatRate')"
+              (keydown.enter)="onFieldEnter('newBuildVatRate', $event)"
+              min="0"
+              max="100"
+              step="0.5"
+              class="pwa-input min-h-11 text-base sm:text-sm font-semibold tabular-nums"
+            />
+            <span class="smp-inline-hint block tabular-nums">{{ results().newBuildVatAmount | currencyFormat }}</span>
+          </div>
+
+          <div class="space-y-1">
+            <label for="smp-tax-new-ajd" class="text-[11px] font-semibold smp-text-secondary block">AJD Compraventa (%)</label>
+            <input
+              id="smp-tax-new-ajd"
+              type="number"
+              inputmode="decimal"
+              enterkeyhint="done"
+              [value]="getFieldDisplayValue('newBuildAjdRate')"
+              (focus)="onFieldFocus('newBuildAjdRate', $event)"
+              (input)="onFieldInput('newBuildAjdRate', $event)"
+              (blur)="commitFieldDraft('newBuildAjdRate')"
+              (keydown.enter)="onFieldEnter('newBuildAjdRate', $event)"
+              min="0"
+              max="100"
+              step="0.05"
+              class="pwa-input min-h-11 text-base sm:text-sm font-semibold tabular-nums"
+            />
+            <span class="smp-inline-hint block tabular-nums">{{ results().newBuildAjdAmount | currencyFormat }}</span>
+          </div>
+        </div>
+      </div>
+    }
 
     <!-- Costes fijos y aranceles configurables -->
     <div class="grid grid-cols-2 gap-3 pt-1">
@@ -83,11 +193,11 @@
           type="number"
           inputmode="numeric"
           enterkeyhint="done"
-          [value]="getFeeDisplayValue('notaryFee')"
-          (focus)="onFeeFocus('notaryFee', $event)"
-          (input)="onFeeInput('notaryFee', $event)"
-          (blur)="commitFeeDraft('notaryFee')"
-          (keydown.enter)="onFeeEnter('notaryFee', $event)"
+          [value]="getFieldDisplayValue('notaryFee')"
+          (focus)="onFieldFocus('notaryFee', $event)"
+          (input)="onFieldInput('notaryFee', $event)"
+          (blur)="commitFieldDraft('notaryFee')"
+          (keydown.enter)="onFieldEnter('notaryFee', $event)"
           min="0"
           step="50"
           class="pwa-input min-h-11 text-base sm:text-sm font-semibold tabular-nums"
@@ -102,11 +212,11 @@
           type="number"
           inputmode="numeric"
           enterkeyhint="done"
-          [value]="getFeeDisplayValue('registryFee')"
-          (focus)="onFeeFocus('registryFee', $event)"
-          (input)="onFeeInput('registryFee', $event)"
-          (blur)="commitFeeDraft('registryFee')"
-          (keydown.enter)="onFeeEnter('registryFee', $event)"
+          [value]="getFieldDisplayValue('registryFee')"
+          (focus)="onFieldFocus('registryFee', $event)"
+          (input)="onFieldInput('registryFee', $event)"
+          (blur)="commitFieldDraft('registryFee')"
+          (keydown.enter)="onFieldEnter('registryFee', $event)"
           min="0"
           step="50"
           class="pwa-input min-h-11 text-base sm:text-sm font-semibold tabular-nums"
@@ -121,11 +231,11 @@
           type="number"
           inputmode="numeric"
           enterkeyhint="done"
-          [value]="getFeeDisplayValue('managementFee')"
-          (focus)="onFeeFocus('managementFee', $event)"
-          (input)="onFeeInput('managementFee', $event)"
-          (blur)="commitFeeDraft('managementFee')"
-          (keydown.enter)="onFeeEnter('managementFee', $event)"
+          [value]="getFieldDisplayValue('managementFee')"
+          (focus)="onFieldFocus('managementFee', $event)"
+          (input)="onFieldInput('managementFee', $event)"
+          (blur)="commitFieldDraft('managementFee')"
+          (keydown.enter)="onFieldEnter('managementFee', $event)"
           min="0"
           step="50"
           class="pwa-input min-h-11 text-base sm:text-sm font-semibold tabular-nums"
@@ -140,11 +250,11 @@
           type="number"
           inputmode="numeric"
           enterkeyhint="done"
-          [value]="getFeeDisplayValue('appraisalFee')"
-          (focus)="onFeeFocus('appraisalFee', $event)"
-          (input)="onFeeInput('appraisalFee', $event)"
-          (blur)="commitFeeDraft('appraisalFee')"
-          (keydown.enter)="onFeeEnter('appraisalFee', $event)"
+          [value]="getFieldDisplayValue('appraisalFee')"
+          (focus)="onFieldFocus('appraisalFee', $event)"
+          (input)="onFieldInput('appraisalFee', $event)"
+          (blur)="commitFieldDraft('appraisalFee')"
+          (keydown.enter)="onFieldEnter('appraisalFee', $event)"
           min="0"
           step="50"
           class="pwa-input min-h-11 text-base sm:text-sm font-semibold tabular-nums"
@@ -152,13 +262,110 @@
       </div>
     </div>
 
+    <!-- Gastos fijos recurrentes de la vivienda -->
+    <div class="pt-3 border-t smp-border-subtle space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-bold smp-text-primary">Gastos Fijos de la Vivienda (Mantenimiento)</span>
+        <span class="text-xs font-bold smp-pill--brand px-2.5 py-0.5 rounded-full tabular-nums whitespace-nowrap">
+          {{ results().monthlyFixedHousingExpenses | currencyFormat:true }}/mes
+        </span>
+      </div>
+      <p class="smp-inline-hint">
+        Se prorratean al mes para calcular tu desembolso real de vivienda (deja 0 € para evaluar solo la hipoteca).
+      </p>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="space-y-1">
+          <label for="smp-exp-community" class="text-[11px] font-semibold smp-text-secondary block">Comunidad (€/mes)</label>
+          <input
+            id="smp-exp-community"
+            type="number"
+            inputmode="numeric"
+            enterkeyhint="done"
+            [value]="getFieldDisplayValue('communityFeeMonthly')"
+            (focus)="onFieldFocus('communityFeeMonthly', $event)"
+            (input)="onFieldInput('communityFeeMonthly', $event)"
+            (blur)="commitFieldDraft('communityFeeMonthly')"
+            (keydown.enter)="onFieldEnter('communityFeeMonthly', $event)"
+            min="0"
+            step="10"
+            class="pwa-input min-h-11 text-base sm:text-sm font-semibold tabular-nums"
+          />
+        </div>
+
+        <div class="space-y-1">
+          <label for="smp-exp-ibi" class="text-[11px] font-semibold smp-text-secondary block">IBI anual (€/año)</label>
+          <input
+            id="smp-exp-ibi"
+            type="number"
+            inputmode="numeric"
+            enterkeyhint="done"
+            [value]="getFieldDisplayValue('ibiAnnual')"
+            (focus)="onFieldFocus('ibiAnnual', $event)"
+            (input)="onFieldInput('ibiAnnual', $event)"
+            (blur)="commitFieldDraft('ibiAnnual')"
+            (keydown.enter)="onFieldEnter('ibiAnnual', $event)"
+            min="0"
+            step="50"
+            class="pwa-input min-h-11 text-base sm:text-sm font-semibold tabular-nums"
+          />
+        </div>
+
+        <div class="space-y-1">
+          <label for="smp-exp-home-insurance" class="text-[11px] font-semibold smp-text-secondary block">Seguro hogar (€/año)</label>
+          <input
+            id="smp-exp-home-insurance"
+            type="number"
+            inputmode="numeric"
+            enterkeyhint="done"
+            [value]="getFieldDisplayValue('homeInsuranceAnnual')"
+            (focus)="onFieldFocus('homeInsuranceAnnual', $event)"
+            (input)="onFieldInput('homeInsuranceAnnual', $event)"
+            (blur)="commitFieldDraft('homeInsuranceAnnual')"
+            (keydown.enter)="onFieldEnter('homeInsuranceAnnual', $event)"
+            min="0"
+            step="25"
+            class="pwa-input min-h-11 text-base sm:text-sm font-semibold tabular-nums"
+          />
+        </div>
+
+        <div class="space-y-1">
+          <label for="smp-exp-life-insurance" class="text-[11px] font-semibold smp-text-secondary block">Seguro vida (€/año)</label>
+          <input
+            id="smp-exp-life-insurance"
+            type="number"
+            inputmode="numeric"
+            enterkeyhint="done"
+            [value]="getFieldDisplayValue('lifeInsuranceAnnual')"
+            (focus)="onFieldFocus('lifeInsuranceAnnual', $event)"
+            (input)="onFieldInput('lifeInsuranceAnnual', $event)"
+            (blur)="commitFieldDraft('lifeInsuranceAnnual')"
+            (keydown.enter)="onFieldEnter('lifeInsuranceAnnual', $event)"
+            min="0"
+            step="25"
+            class="pwa-input min-h-11 text-base sm:text-sm font-semibold tabular-nums"
+          />
+        </div>
+      </div>
+    </div>
+
     <!-- Resumen Reforma vinculada al bloque 3 -->
-    <div class="pt-2 border-t smp-border-subtle flex items-center justify-between gap-2 text-xs smp-text-secondary smp-panel-subtle p-2.5 rounded-xl">
+    <div class="pt-2 border-t smp-border-subtle flex flex-wrap items-center justify-between gap-2 text-xs smp-text-secondary smp-panel-subtle p-2.5 rounded-xl">
       <span class="flex items-center gap-1.5">
         <span>🔨 Reforma estimada (Bloque 3):</span>
         <span class="font-bold smp-text-primary tabular-nums">{{ results().renovationResults.totalRenovationCost | currencyFormat }}</span>
       </span>
-      <span class="text-[11px] smp-text-brand font-semibold hidden sm:inline">Configurable en Bloque 3 ↓</span>
+      @if (inputs().propertyTaxRegime === 'new_build' && results().renovationResults.totalRenovationCost > 0) {
+        <button
+          type="button"
+          (click)="onDisableRenovation()"
+          class="smp-action-btn smp-action-btn--warning min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+        >
+          Quitar reforma (0 €)
+        </button>
+      } @else {
+        <span class="text-[11px] smp-text-brand font-semibold hidden sm:inline">Configurable en Bloque 3 ↓</span>
+      }
     </div>
   </div>
 </div>

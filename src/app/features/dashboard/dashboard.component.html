@@ -90,9 +90,11 @@
       >
         <div class="smp-mobile-summary__metrics">
           <div class="smp-mobile-summary__metric">
-            <span class="smp-mobile-summary__label">Cuota</span>
+            <span class="smp-mobile-summary__label">
+              {{ results().monthlyFixedHousingExpenses > 0 ? 'Total vivienda' : 'Cuota' }}
+            </span>
             <span class="smp-mobile-summary__value tabular-nums">
-              {{ results().monthlyPayment | currencyFormat }}<span class="smp-mobile-summary__unit">/mes</span>
+              {{ (results().monthlyFixedHousingExpenses > 0 ? results().totalMonthlyHousingOutlay : results().monthlyPayment) | currencyFormat }}<span class="smp-mobile-summary__unit">/mes</span>
             </span>
           </div>
 

@@ -149,4 +149,81 @@ describe('MortgageCalculatorService', () => {
     expect(service.calculateMonthlyPayment(600000, 30, 0)).toBeCloseTo(1666.67, 2);
     expect(service.calculateMonthlyPayment(0, 30, 2.5)).toBe(0);
   });
+
+  it('should compute resale taxation with ITP only and zero new-build taxes', () => {
+    const results = service.calculate({
+      ...DEFAULT_MORTGAGE_INPUTS,
+      propertyTaxRegime: 'resale',
+      purchasePrice: 500000,
+      itpRate: 6.0,
+    });
+
+    expect(results.propertyTaxRegime).toBe('resale');
+    expect(results.itpAmount).toBe(30000);
+    expect(results.newBuildVatAmount).toBe(0);
+    expect(results.newBuildAjdAmount).toBe(0);
+    expect(results.totalPurchaseTaxAmount).toBe(30000);
+    expect(results.effectivePurchaseTaxRate).toBe(6);
+  });
+
+  it('should compute Madrid new-build taxation (10% IVA + 0.75% AJD) with zero ITP', () => {
+    const results = service.calculate({
+      ...DEFAULT_MORTGAGE_INPUTS,
+      propertyTaxRegime: 'new_build',
+      purchasePrice: 500000,
+      newBuildVatRate: 10.0,
+      newBuildAjdRate: 0.75,
+    });
+
+    expect(results.propertyTaxRegime).toBe('new_build');
+    expect(results.itpAmount).toBe(0);
+    expect(results.newBuildVatAmount).toBe(50000);
+    expect(results.newBuildAjdAmount).toBe(3750);
+    expect(results.totalPurchaseTaxAmount).toBe(53750);
+    expect(results.effectivePurchaseTaxRate).toBe(10.75);
+    expect(results.totalPurchaseExpenses).toBe(56250); // 53750 + 1000 + 500 + 400 + 600
+  });
+
+  it('should support reduced (0.40%) and explicit 0% AJD for new builds', () => {
+    const reduced = service.calculate({
+      ...DEFAULT_MORTGAGE_INPUTS,
+      propertyTaxRegime: 'new_build',
+      purchasePrice: 500000,
+      newBuildVatRate: 10.0,
+      newBuildAjdRate: 0.4,
+    });
+    expect(reduced.newBuildAjdAmount).toBe(2000);
+    expect(reduced.effectivePurchaseTaxRate).toBe(10.4);
+
+    const zeroAjd = service.calculate({
+      ...DEFAULT_MORTGAGE_INPUTS,
+      propertyTaxRegime: 'new_build',
+      purchasePrice: 500000,
+      newBuildVatRate: 10.0,
+      newBuildAjdRate: 0,
+    });
+    expect(zeroAjd.newBuildAjdAmount).toBe(0);
+    expect(zeroAjd.effectivePurchaseTaxRate).toBe(10);
+  });
+
+  it('should prorate recurring monthly housing expenses into total outlay and disposable income', () => {
+    const base = service.calculate(DEFAULT_MORTGAGE_INPUTS);
+    const withExpenses = service.calculate({
+      ...DEFAULT_MORTGAGE_INPUTS,
+      communityFeeMonthly: 150,
+      ibiAnnual: 840, // 70/month
+      homeInsuranceAnnual: 240, // 20/month
+      lifeInsuranceAnnual: 360, // 30/month
+    });
+
+    // Total fixed monthly: 150 + 70 + 20 + 30 = 270 €/month
+    expect(withExpenses.monthlyFixedHousingExpenses).toBe(270);
+    expect(withExpenses.totalMonthlyHousingOutlay).toBeCloseTo(base.monthlyPayment + 270, 2);
+    expect(withExpenses.debtToIncomeRatio).toBe(base.debtToIncomeRatio);
+    expect(withExpenses.totalHousingEffortRatio).toBeCloseTo(
+      ((base.monthlyPayment + 270) / base.monthlyNetIncome) * 100,
+      1
+    );
+    expect(withExpenses.netDisposableIncome).toBeCloseTo(base.netDisposableIncome - 270, 2);
+  });
 });

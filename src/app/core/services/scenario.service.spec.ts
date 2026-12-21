@@ -70,4 +70,41 @@ describe('ScenarioService', () => {
     expect(service.scenarios().length).toBe(2);
     expect(service.activeScenarioId()).toBe('scenario-seed-1');
   });
+
+  it('should backfill Phase 5 defaults when importing legacy scenarios without tax regime or fixed expenses', () => {
+    const legacyPayload = JSON.stringify({
+      version: 1,
+      scenarios: [
+        {
+          id: 'legacy-1',
+          name: 'Legacy Flat',
+          createdAt: 1700000000000,
+          inputs: {
+            purchasePrice: 450000,
+            financingPercentage: 80,
+            loanTermYears: 30,
+            interestRateTin: 2.5,
+            itpRate: 6.0,
+            notaryFee: 1000,
+            registryFee: 500,
+            managementFee: 400,
+            appraisalFee: 600,
+            renovationBudget: 0,
+            availableSavings: 200000,
+            annualNetIncome: 70000,
+          },
+        },
+      ],
+    });
+
+    expect(service.importScenariosJson(legacyPayload)).toBe(true);
+    const inputs = service.activeScenario().inputs;
+    expect(inputs.propertyTaxRegime).toBe('resale');
+    expect(inputs.newBuildVatRate).toBe(10.0);
+    expect(inputs.newBuildAjdRate).toBe(0.75);
+    expect(inputs.communityFeeMonthly).toBe(0);
+    expect(inputs.ibiAnnual).toBe(0);
+    expect(inputs.homeInsuranceAnnual).toBe(0);
+    expect(inputs.lifeInsuranceAnnual).toBe(0);
+  });
 });

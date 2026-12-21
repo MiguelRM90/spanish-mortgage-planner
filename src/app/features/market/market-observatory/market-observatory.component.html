@@ -227,7 +227,7 @@
             <span class="font-bold smp-text-success">-{{ offerCalculation().cashSavings | currencyFormat }}</span>
           </div>
           <div class="flex justify-between">
-            <span>Ahorro en ITP ({{ offerCalculation().effectiveTaxRatePercent }}% Madrid):</span>
+            <span>Ahorro en {{ isNewBuild() ? 'IVA + AJD' : 'ITP' }} ({{ offerCalculation().effectiveTaxRatePercent }}% Madrid):</span>
             <span class="font-bold smp-text-success">-{{ offerCalculation().itpSavings | currencyFormat }}</span>
           </div>
           <div class="flex justify-between border-t smp-border-subtle pt-1 font-extrabold smp-text-primary">

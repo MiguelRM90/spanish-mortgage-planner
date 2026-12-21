@@ -1,3 +1,4 @@
+import { PropertyTaxRegime } from './mortgage-inputs.model';
 import { RenovationResults } from './renovation.model';
 
 export type PaymentDiagnosis = 'APPROVED' | 'RISK';
@@ -13,8 +14,13 @@ export interface MortgageResults {
   totalLoanCost: number;
 
   // Expenses & Upfront Capital outputs
+  propertyTaxRegime: PropertyTaxRegime;
   downPayment: number;
   itpAmount: number;
+  newBuildVatAmount: number;
+  newBuildAjdAmount: number;
+  totalPurchaseTaxAmount: number;
+  effectivePurchaseTaxRate: number;
   totalPurchaseExpenses: number;
   unfinancedRenovationAmount: number; // Reforma a pagar de fondos propios
   totalInitialCapitalNeeded: number;
@@ -31,8 +37,11 @@ export interface MortgageResults {
   // Income, Risk Ratios & Diagnostics
   monthlyNetIncome: number;
   recommendedDebtLimit: number; // 35% of net monthly income
-  debtToIncomeRatio: number; // in %
-  netDisposableIncome: number; // monthly net income - monthly payment
+  debtToIncomeRatio: number; // in % (mortgage payment only)
+  monthlyFixedHousingExpenses: number; // community fee + prorated annual IBI and insurances
+  totalMonthlyHousingOutlay: number; // monthlyPayment + monthlyFixedHousingExpenses
+  totalHousingEffortRatio: number; // in % (totalMonthlyHousingOutlay / monthlyNetIncome)
+  netDisposableIncome: number; // monthlyNetIncome - totalMonthlyHousingOutlay
   paymentDiagnosis: PaymentDiagnosis;
   liquidityDiagnosis: LiquidityDiagnosis;
 }

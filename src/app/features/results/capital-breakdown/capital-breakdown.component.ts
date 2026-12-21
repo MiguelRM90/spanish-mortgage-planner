@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { ScenarioService } from '../../../core';
 import { CurrencyFormatPipe } from '../../../shared';
 
@@ -6,7 +7,7 @@ import { CurrencyFormatPipe } from '../../../shared';
   selector: 'app-capital-breakdown',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CurrencyFormatPipe],
+  imports: [DecimalPipe, CurrencyFormatPipe],
   templateUrl: './capital-breakdown.component.html',
   styleUrl: './capital-breakdown.component.css',
 })

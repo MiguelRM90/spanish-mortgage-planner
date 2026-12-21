@@ -39,6 +39,27 @@
     </div>
   </div>
 
+  @if (results().monthlyFixedHousingExpenses > 0) {
+    <div class="smp-panel-subtle p-3.5 rounded-xl space-y-1.5 text-xs">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-semibold smp-text-primary">
+          Desembolso Total Vivienda ({{ results().totalMonthlyHousingOutlay | currencyFormat:true }}/mes)
+        </span>
+        <span
+          class="font-bold tabular-nums whitespace-nowrap"
+          [class.smp-text-success]="results().totalHousingEffortRatio <= 35"
+          [class.smp-text-warning]="results().totalHousingEffortRatio > 35 && results().totalHousingEffortRatio <= 40"
+          [class.smp-text-danger]="results().totalHousingEffortRatio > 40"
+        >
+          {{ results().totalHousingEffortRatio | number:'1.1-2' }}%
+        </span>
+      </div>
+      <p class="text-[11px] smp-text-secondary leading-relaxed">
+        Cuota hipotecaria ({{ results().monthlyPayment | currencyFormat:true }}/mes) + gastos fijos prorrateados de comunidad, IBI y seguros ({{ results().monthlyFixedHousingExpenses | currencyFormat:true }}/mes).
+      </p>
+    </div>
+  }
+
   <!-- Detailed Diagnostic Boxes -->
   <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
     <!-- Cuota Viability Box -->

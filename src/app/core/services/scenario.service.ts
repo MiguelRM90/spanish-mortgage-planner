@@ -215,6 +215,31 @@ export class ScenarioService {
         ...DEFAULT_MORTGAGE_INPUTS,
         ...rawInputs,
         builtSquareMeters: rawInputs.builtSquareMeters ?? 120,
+        propertyTaxRegime: rawInputs.propertyTaxRegime === 'new_build' ? 'new_build' : 'resale',
+        newBuildVatRate:
+          typeof rawInputs.newBuildVatRate === 'number' && Number.isFinite(rawInputs.newBuildVatRate)
+            ? Math.max(0, rawInputs.newBuildVatRate)
+            : DEFAULT_MORTGAGE_INPUTS.newBuildVatRate,
+        newBuildAjdRate:
+          typeof rawInputs.newBuildAjdRate === 'number' && Number.isFinite(rawInputs.newBuildAjdRate)
+            ? Math.max(0, rawInputs.newBuildAjdRate)
+            : DEFAULT_MORTGAGE_INPUTS.newBuildAjdRate,
+        communityFeeMonthly:
+          typeof rawInputs.communityFeeMonthly === 'number' && Number.isFinite(rawInputs.communityFeeMonthly)
+            ? Math.max(0, rawInputs.communityFeeMonthly)
+            : 0,
+        ibiAnnual:
+          typeof rawInputs.ibiAnnual === 'number' && Number.isFinite(rawInputs.ibiAnnual)
+            ? Math.max(0, rawInputs.ibiAnnual)
+            : 0,
+        homeInsuranceAnnual:
+          typeof rawInputs.homeInsuranceAnnual === 'number' && Number.isFinite(rawInputs.homeInsuranceAnnual)
+            ? Math.max(0, rawInputs.homeInsuranceAnnual)
+            : 0,
+        lifeInsuranceAnnual:
+          typeof rawInputs.lifeInsuranceAnnual === 'number' && Number.isFinite(rawInputs.lifeInsuranceAnnual)
+            ? Math.max(0, rawInputs.lifeInsuranceAnnual)
+            : 0,
       },
     };
   }

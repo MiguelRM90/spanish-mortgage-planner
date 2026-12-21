@@ -19,8 +19,20 @@
       </div>
 
       <p class="text-xs smp-text-secondary mt-1">
-        Ratio de esfuerzo: <strong [class]="results().paymentDiagnosis === 'APPROVED' ? 'smp-text-success' : 'smp-text-danger'">{{ results().debtToIncomeRatio | number:'1.1-2' }}%</strong> de los ingresos netos.
+        Ratio de esfuerzo (hipoteca): <strong [class]="results().paymentDiagnosis === 'APPROVED' ? 'smp-text-success' : 'smp-text-danger'">{{ results().debtToIncomeRatio | number:'1.1-2' }}%</strong> de los ingresos netos.
       </p>
+
+      @if (results().monthlyFixedHousingExpenses > 0) {
+        <div class="smp-panel-subtle p-2.5 rounded-xl mt-2 text-xs space-y-0.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="smp-text-secondary font-medium">Total vivienda (+ gastos fijos):</span>
+            <strong class="smp-text-primary tabular-nums">{{ results().totalMonthlyHousingOutlay | currencyFormat:true }}/mes</strong>
+          </div>
+          <p class="text-[11px] smp-text-secondary tabular-nums">
+            +{{ results().monthlyFixedHousingExpenses | currencyFormat:true }}/mes fijos · {{ results().totalHousingEffortRatio | number:'1.1-2' }}% esfuerzo total
+          </p>
+        </div>
+      }
     </div>
 
     <div class="pt-3 mt-3 border-t smp-border-subtle flex items-center justify-between text-xs smp-text-secondary relative z-10">
@@ -140,15 +152,25 @@
       </div>
 
       <div class="flex items-baseline gap-1 my-1">
-        <span class="text-2xl sm:text-4xl font-black smp-text-success tracking-tight tabular-nums">
+        <span
+          class="text-2xl sm:text-4xl font-black tracking-tight tabular-nums"
+          [class.smp-text-success]="results().netDisposableIncome >= 0"
+          [class.smp-text-danger]="results().netDisposableIncome < 0"
+        >
           {{ results().netDisposableIncome | currencyFormat:true }}
         </span>
         <span class="text-xs font-medium smp-text-secondary">/ mes</span>
       </div>
 
-      <p class="text-xs smp-text-secondary mt-1">
-        Suma neta disponible cada mes para gastos corrientes, ocio y ahorro tras pagar la cuota.
-      </p>
+      @if (results().monthlyFixedHousingExpenses > 0) {
+        <p class="text-xs smp-text-secondary mt-1">
+          Suma neta disponible tras hipoteca y gastos fijos prorrateados (<strong>{{ results().totalMonthlyHousingOutlay | currencyFormat:true }}/mes</strong>).
+        </p>
+      } @else {
+        <p class="text-xs smp-text-secondary mt-1">
+          Suma neta disponible cada mes para gastos corrientes, ocio y ahorro tras pagar la cuota.
+        </p>
+      }
     </div>
 
     <div class="pt-3 mt-3 border-t smp-border-subtle flex items-center justify-between text-xs smp-text-secondary relative z-10">

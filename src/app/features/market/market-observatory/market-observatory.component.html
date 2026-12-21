@@ -112,57 +112,175 @@
 
     <!-- SVG Line Chart -->
     <div
-      tabindex="0"
       role="region"
       aria-label="Evolución histórica trimestral de precios por metro cuadrado en La Guindalera"
       class="smp-chart-scroll w-full"
     >
-      <div class="smp-chart-inner h-64 relative">
-        <svg viewBox="0 0 700 240" class="w-full h-full overflow-visible">
-          <defs>
-            <linearGradient id="spreadArea" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.25" />
-              <stop offset="100%" stop-color="#6366f1" stop-opacity="0.05" />
-            </linearGradient>
-          </defs>
+      <div class="smp-chart-inner relative">
+        <div
+          class="smp-chart-stage"
+          (mouseleave)="clearHoveredPoint()"
+          (focusout)="onChartFocusOut($event)"
+          (keydown.escape)="clearHoveredPoint()"
+        >
+          <svg
+            viewBox="0 0 700 240"
+            class="smp-chart-svg"
+            role="group"
+            aria-label="Serie trimestral de precios de oferta y precios escriturados por metro cuadrado"
+          >
+            <defs>
+              <linearGradient id="spreadArea" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.25" />
+                <stop offset="100%" stop-color="#6366f1" stop-opacity="0.05" />
+              </linearGradient>
+            </defs>
 
-          <!-- Grid Horizontal Lines -->
-          <line x1="40" y1="20" x2="680" y2="20" stroke="var(--smp-chart-grid)" stroke-width="1" />
-          <line x1="40" y1="70" x2="680" y2="70" stroke="var(--smp-chart-grid)" stroke-width="1" />
-          <line x1="40" y1="120" x2="680" y2="120" stroke="var(--smp-chart-grid)" stroke-width="1" />
-          <line x1="40" y1="170" x2="680" y2="170" stroke="var(--smp-chart-grid)" stroke-width="1" />
-          <line x1="40" y1="210" x2="680" y2="210" stroke="var(--smp-chart-axis)" stroke-width="1.5" />
+            <!-- Grid Horizontal Lines -->
+            <line x1="40" y1="20" x2="680" y2="20" stroke="var(--smp-chart-grid)" stroke-width="1" aria-hidden="true" />
+            <line x1="40" y1="70" x2="680" y2="70" stroke="var(--smp-chart-grid)" stroke-width="1" aria-hidden="true" />
+            <line x1="40" y1="120" x2="680" y2="120" stroke="var(--smp-chart-grid)" stroke-width="1" aria-hidden="true" />
+            <line x1="40" y1="170" x2="680" y2="170" stroke="var(--smp-chart-grid)" stroke-width="1" aria-hidden="true" />
+            <line x1="40" y1="210" x2="680" y2="210" stroke="var(--smp-chart-axis)" stroke-width="1.5" aria-hidden="true" />
 
-          <!-- Y-Axis Labels -->
-          <text x="32" y="24" text-anchor="end" class="text-[9px] smp-chart-axis-text">8.000€</text>
-          <text x="32" y="74" text-anchor="end" class="text-[9px] smp-chart-axis-text">7.000€</text>
-          <text x="32" y="124" text-anchor="end" class="text-[9px] smp-chart-axis-text">6.000€</text>
-          <text x="32" y="174" text-anchor="end" class="text-[9px] smp-chart-axis-text">5.000€</text>
+            <!-- Y-Axis Labels -->
+            <text x="32" y="24" text-anchor="end" class="text-[9px] smp-chart-axis-text" aria-hidden="true">8.000€</text>
+            <text x="32" y="74" text-anchor="end" class="text-[9px] smp-chart-axis-text" aria-hidden="true">7.000€</text>
+            <text x="32" y="124" text-anchor="end" class="text-[9px] smp-chart-axis-text" aria-hidden="true">6.000€</text>
+            <text x="32" y="174" text-anchor="end" class="text-[9px] smp-chart-axis-text" aria-hidden="true">5.000€</text>
 
-          <!-- Area between curves (Spread) -->
-          <polygon [attr.points]="chartPolygonPoints()" fill="url(#spreadArea)" />
+            <!-- Area between curves (Spread) -->
+            <polygon [attr.points]="chartPolygonPoints()" fill="url(#spreadArea)" aria-hidden="true" />
 
-          <!-- Asking Price Line (Amber) -->
-          <polyline [attr.points]="askingLinePoints()" fill="none" stroke="var(--smp-chart-asking-line)" stroke-width="2.5" stroke-linecap="round" />
+            <!-- Asking Price Line (Amber) -->
+            <polyline [attr.points]="askingLinePoints()" fill="none" stroke="var(--smp-chart-asking-line)" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" />
 
-          <!-- Real Price Line (Indigo) -->
-          <polyline [attr.points]="realLinePoints()" fill="none" stroke="var(--smp-chart-real-line)" stroke-width="2.5" stroke-linecap="round" />
+            <!-- Real Price Line (Indigo) -->
+            <polyline [attr.points]="realLinePoints()" fill="none" stroke="var(--smp-chart-real-line)" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" />
 
-          <!-- Data Points and Period Labels -->
-          @for (pt of chartPoints(); track pt.period; let idx = $index) {
-            <!-- Asking Point -->
-            <circle [attr.cx]="pt.x" [attr.cy]="pt.askingY" r="3.5" fill="var(--smp-chart-asking-line)" class="hover:r-5 transition-all" />
-            <!-- Real Point -->
-            <circle [attr.cx]="pt.x" [attr.cy]="pt.realY" r="3.5" fill="var(--smp-chart-real-line)" class="hover:r-5 transition-all" />
-
-            <!-- Period label (every 2-3 quarters to avoid crowding) -->
-            @if (idx % 2 === 0 || idx === chartPoints().length - 1) {
-              <text [attr.x]="pt.x" y="226" text-anchor="middle" class="text-[9px] smp-chart-axis-text font-medium">
-                {{ pt.period }}
-              </text>
+            <!-- Active Vertical Dashed Guide Line -->
+            @if (hoveredPoint(); as activePt) {
+              <line
+                class="smp-chart-guide-line"
+                [attr.x1]="activePt.x"
+                y1="20"
+                [attr.x2]="activePt.x"
+                y2="210"
+                stroke-dasharray="4 3"
+                aria-hidden="true"
+              />
             }
+
+            <!-- Data Points and Period Labels -->
+            @for (pt of chartPoints(); track pt.period; let idx = $index) {
+              @let isActive = hoveredPoint()?.period === pt.period;
+              <!-- Asking Point -->
+              <circle
+                [attr.cx]="pt.x"
+                [attr.cy]="pt.askingY"
+                [attr.r]="isActive ? 6 : 3.5"
+                fill="var(--smp-chart-asking-line)"
+                class="smp-chart-point"
+                [class.smp-chart-point--active]="isActive"
+                aria-hidden="true"
+              />
+              <!-- Real Point -->
+              <circle
+                [attr.cx]="pt.x"
+                [attr.cy]="pt.realY"
+                [attr.r]="isActive ? 6 : 3.5"
+                fill="var(--smp-chart-real-line)"
+                class="smp-chart-point"
+                [class.smp-chart-point--active]="isActive"
+                aria-hidden="true"
+              />
+
+              <!-- Period label (every 2-3 quarters to avoid crowding) -->
+              @if (idx % 2 === 0 || idx === chartPoints().length - 1) {
+                <text
+                  [attr.x]="pt.x"
+                  y="226"
+                  text-anchor="middle"
+                  class="text-[9px] smp-chart-axis-text font-medium"
+                  [class.smp-chart-axis-text--active]="isActive"
+                  aria-hidden="true"
+                >
+                  {{ pt.period }}
+                </text>
+              }
+            }
+
+            <!-- Interactive Hit-Areas per Quarter -->
+            @for (pt of chartPoints(); track pt.period; let idx = $index) {
+              <rect
+                class="smp-chart-hit-area"
+                [attr.x]="pt.hitX"
+                y="16"
+                [attr.width]="pt.hitWidth"
+                height="198"
+                rx="4"
+                fill="transparent"
+                tabindex="0"
+                role="button"
+                [attr.data-period]="pt.period"
+                [attr.aria-label]="
+                  pt.period +
+                  ': Oferta ' + (pt.askingPricePerM2 | currencyFormat) + '/m², ' +
+                  'Real escriturado ' + (pt.realPricePerM2 | currencyFormat) + '/m², ' +
+                  'Descuento -' + (pt.negotiationSpreadPercent | number:'1.1-2') + '% (-' + (pt.discountPerM2 | currencyFormat) + '/m²)'
+                "
+                (mouseenter)="setHoveredPoint(pt)"
+                (focus)="setHoveredPoint(pt)"
+                (click)="setHoveredPoint(pt)"
+                (keydown)="onPointKeydown($event, idx)"
+              />
+            }
+          </svg>
+
+          <!-- Boundary-Aware Floating Tooltip Card -->
+          @if (hoveredPoint(); as activePt) {
+            <div
+              class="smp-chart-tooltip"
+              [class.smp-chart-tooltip--left]="activePt.tooltipSide === 'left'"
+              [class.smp-chart-tooltip--right]="activePt.tooltipSide === 'right'"
+              [style.--pt-x]="activePt.leftPercent + '%'"
+              role="tooltip"
+            >
+              <div class="smp-chart-tooltip__header">
+                <span class="smp-chart-tooltip__period">{{ activePt.period }}</span>
+                <span class="smp-chart-tooltip__meta tabular-nums">
+                  {{ activePt.transactionsCount }} ventas · {{ activePt.daysOnMarket }}d
+                </span>
+              </div>
+              <div class="smp-chart-tooltip__rows">
+                <div class="smp-chart-tooltip__row">
+                  <span class="smp-chart-tooltip__label">
+                    <span class="smp-chart-tooltip__dot smp-chart-dot--asking"></span>
+                    Oferta portales
+                  </span>
+                  <strong class="smp-chart-tooltip__value tabular-nums">
+                    {{ activePt.askingPricePerM2 | currencyFormat }}/m²
+                  </strong>
+                </div>
+                <div class="smp-chart-tooltip__row">
+                  <span class="smp-chart-tooltip__label">
+                    <span class="smp-chart-tooltip__dot smp-chart-dot--real"></span>
+                    Real escriturado
+                  </span>
+                  <strong class="smp-chart-tooltip__value tabular-nums">
+                    {{ activePt.realPricePerM2 | currencyFormat }}/m²
+                  </strong>
+                </div>
+                <div class="smp-chart-tooltip__discount">
+                  <span>Descuento:</span>
+                  <strong class="smp-chart-tooltip__discount-value tabular-nums">
+                    -{{ activePt.negotiationSpreadPercent | number:'1.1-2' }}% (-{{ activePt.discountPerM2 | currencyFormat }}/m²)
+                  </strong>
+                </div>
+              </div>
+            </div>
           }
-        </svg>
+        </div>
       </div>
     </div>
     <p class="text-[11px] smp-text-secondary sm:hidden text-center">

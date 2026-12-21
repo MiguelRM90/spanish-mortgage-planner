@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Spanish Mortgage Planner">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="100%" stop-color="#312e81" />
+    </linearGradient>
+    <linearGradient id="emeraldBar" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#6ee7b7" />
+    </linearGradient>
+  </defs>
+
+  <rect x="4" y="4" width="112" height="112" rx="26" fill="url(#bg)" />
+  <rect x="4" y="4" width="112" height="112" rx="26" fill="none" stroke="#818cf8" stroke-opacity="0.35" stroke-width="2" />
+
+  <!-- Architectural house roofline & walls -->
+  <path
+    d="M25 56L60 28L95 56"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="7.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M36 51V88C36 90.2 37.8 92 40 92H80C82.2 92 84 90.2 84 88V51"
+    fill="none"
+    stroke="#e0e7ff"
+    stroke-width="6.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Rising 3-bar equity / amortization accent -->
+  <rect x="47" y="70" width="7" height="13" rx="2.5" fill="url(#emeraldBar)" />
+  <rect x="57" y="62" width="7" height="21" rx="2.5" fill="url(#emeraldBar)" />
+  <rect x="67" y="53" width="7" height="30" rx="2.5" fill="url(#emeraldBar)" />
+</svg>

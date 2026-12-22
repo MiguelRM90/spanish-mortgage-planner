@@ -46,6 +46,16 @@ Automatically adapts to your system's **Light** or **Dark** theme via `pwa-ui-co
   <img src="docs/assets/hero-light.png" alt="Spanish Mortgage Planner Simulator dashboard showing live mortgage KPIs, liquidity balance, and equity projection" width="100%" />
 </picture>
 
+### La Guindalera Purchase Wizard (Asking vs. Negotiated Summary + Mobile Step-by-Step)
+
+Desktop **La Guindalera Purchase Wizard** comparing minimum cash and net household income required at **listing price** vs. **average neighborhood negotiation discount (`-8.57%`)** using official ECB MIR bank rates, paired with the mobile built/usable (`×1.18`) surface step.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/wizard-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/wizard-light.png" />
+  <img src="docs/assets/wizard-light.png" alt="La Guindalera Purchase Wizard comparing minimum required cash at listing price versus negotiated price alongside the mobile step-by-step view" width="100%" />
+</picture>
+
 ### Market Observatory (Interactive `€/m²` Chart) + Mobile-First PWA
 
 Desktop **La Guindalera Market Observatory** with interactive hover/tap/keyboard price spread tooltips paired with the **mobile simulator** and its live sticky bottom summary bar (`< lg`).

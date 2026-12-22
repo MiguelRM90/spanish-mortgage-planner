@@ -46,6 +46,16 @@ Se adapta automáticamente al tema **Claro** u **Oscuro** del sistema mediante `
   <img src="docs/assets/hero-light.png" alt="Panel del simulador Spanish Mortgage Planner mostrando KPIs hipotecarios en vivo, balance de liquidez y proyección de patrimonio" width="100%" />
 </picture>
 
+### Asistente de Compra en La Guindalera (Anuncio vs. Regateo + Paso a Paso Móvil)
+
+**Asistente guiado de La Guindalera** comparando en escritorio el ahorro mínimo e ingresos requeridos al **precio del anuncio** frente al **regateo medio del barrio (`-8,57%`)** con el TIN medio oficial del BCE, junto al paso de superficie (`×1,18` construidos/útiles) en móvil.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/wizard-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/wizard-light.png" />
+  <img src="docs/assets/wizard-light.png" alt="Asistente de compra en La Guindalera comparando capital mínimo con precio de anuncio frente a precio negociado junto a la vista móvil paso a paso" width="100%" />
+</picture>
+
 ### Observatorio de Mercado (Gráfico interactivo `€/m²`) + PWA Mobile-First
 
 **Observatorio de Mercado de La Guindalera** en escritorio con *tooltips* interactivos de brecha de precio (ratón, táctil y teclado), junto al **simulador móvil** con su barra inferior fija de resumen en vivo (`< lg`).

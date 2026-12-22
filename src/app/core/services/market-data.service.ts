@@ -33,6 +33,16 @@ function isValidEuriborRates(value: unknown): boolean {
   );
 }
 
+function isValidBankMortgageRates(value: unknown): boolean {
+  if (!isPlainObject(value)) {
+    return false;
+  }
+  return (
+    isFiniteInRange(value['averageNewLoanTin'], 0.1, 25) &&
+    isNonEmptyString(value['lastUpdated'], 32)
+  );
+}
+
 function isValidQuarterRecord(value: unknown): boolean {
   if (!isPlainObject(value)) {
     return false;
@@ -80,6 +90,7 @@ export function isValidMarketReport(value: unknown): value is GuindaleraMarketRe
     VALID_MARKET_TRENDS.has(trend as MarketTrend) &&
     isNonEmptyString(value['trendDiagnosis'], 2_000) &&
     isValidEuriborRates(value['euribor']) &&
+    isValidBankMortgageRates(value['mortgageRates']) &&
     Array.isArray(series) &&
     series.length > 0 &&
     series.length <= 400 &&
@@ -105,6 +116,10 @@ const FALLBACK_REPORT: GuindaleraMarketReport = {
     forecastBase: 2.20,
     forecastOptimistic: 1.75,
     forecastPessimistic: 3.65,
+    lastUpdated: '2026-09',
+  },
+  mortgageRates: {
+    averageNewLoanTin: 2.85,
     lastUpdated: '2026-09',
   },
   historicalSeries: [
@@ -141,6 +156,10 @@ export class MarketDataService {
 
   public readonly euriborRates = computed(() => {
     return this.report().euribor;
+  });
+
+  public readonly bankMortgageRates = computed(() => {
+    return this.report().mortgageRates;
   });
 
   constructor() {

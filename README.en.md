@@ -21,7 +21,7 @@ No ads · No accounts · No servers · **100% Offline PWA**
   <img src="https://img.shields.io/badge/TypeScript-6.0%20strict-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 6.0 strict" />
   <img src="https://img.shields.io/badge/UI-pwa--ui--core-4338ca?style=flat-square" alt="pwa-ui-core" />
   <img src="https://img.shields.io/badge/PWA-100%25%20Offline-10b981?style=flat-square&logo=pwa&logoColor=white" alt="100% Offline PWA" />
-  <img src="https://img.shields.io/badge/Vitest-47%20tests-6e9f18?style=flat-square&logo=vitest&logoColor=white" alt="Vitest 47 unit tests" />
+  <img src="https://img.shields.io/badge/Vitest-51%20tests-6e9f18?style=flat-square&logo=vitest&logoColor=white" alt="Vitest 51 unit tests" />
   <img src="https://img.shields.io/badge/Privacy-Zero%20Tracking-0f172a?style=flat-square" alt="Zero Tracking" />
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-64748b?style=flat-square" alt="MIT License" />
@@ -90,6 +90,7 @@ Generic mortgage calculators ignore Spanish purchase taxes, renovation levies, r
 | **Renovation & Municipal Taxes** | Not supported | **Parametric 10-trade engine** (`850 / 1,100 / 1,350 €/m²` or custom) + `10%` reduced `IVA` + `4%` Madrid `ICIO`, dual cash vs. mortgage financing, equity projection |
 | **True Monthly Housing Effort** | Mortgage payment only | French payment **+ prorated `communityFeeMonthly`, `ibiAnnual`, `homeInsuranceAnnual`, `lifeInsuranceAnnual`** vs. Banco de España `35%` net-income rule |
 | **Real vs. Asking Market Data** | Portal averages only | **Barrio 04.4 La Guindalera (`28028`)** quarterly deed vs. portal series (`2022–2026`), smart counter-offer & tax-savings calculator, 12M Euribor stress test (`1.75% / 2.20% / 3.65%`) |
+| **Quick Guided Wizard** | Dense forms upfront | **Step-by-step La Guindalera wizard** (4 questions): converts built/usable `m²` (`×1.18`), applies ECB MIR average bank mortgage TIN, compares asking vs. negotiated price, and creates a new Simulator scenario |
 | **Offline & Mobile Ergonomics** | Desktop forms, slow on mobile | **Zoneless Angular 22 PWA**, sticky `< lg` live summary bar, `≥ 44px` touch targets, `inputmode` numeric/decimal keyboards, adaptive Light/Dark mode |
 
 ---
@@ -122,7 +123,12 @@ where $P$ is total financed capital (property loan + optionally financed renovat
 - **Smart Counter-Offer Calculator**: computes recommended offer price, cash discount, and tax savings synchronized to the active scenario's effective purchase tax rate (`ITP` or `IVA + AJD`), with one-click application to the simulator.
 - **Euribor 12M Radar**: stress-tests the active scenario's payment under Optimistic (`1.75%`), Base (`2.20%`), and Pessimistic (`3.65%`) interest rate scenarios using the shared French amortization engine.
 
-### 6. Multi-Scenario Management
+### 6. La Guindalera Purchase Wizard
+- Guided **4-step flow** (*listing price*, *built and/or usable area*, *renovation tier*, and *resale vs. new build*) with automatic `×1.18` conversion between usable and built `m²` whenever only one value is provided.
+- Uses Spain's **official average new housing loan TIN** (ECB `MIR` series `M.ES.B.A2C.A.R.A.2250.EUR.N`) alongside `28028` notarized deed vs. portal asking prices.
+- Side-by-side comparison of minimum cash required and recommended net household income (Banco de España `35%` rule) for both **asking** and **negotiated** prices, exporting either one as a new Simulator scenario.
+
+### 7. Multi-Scenario Management
 - Keep multiple property or rate simulations side by side using top scenario pills/tabs (`ScenarioManagerComponent`).
 - Create, rename, duplicate, delete, reset defaults, wipe local storage, and export/import scenarios as sanitized JSON backups.
 
@@ -141,7 +147,7 @@ Backend         none            (Static GitHub Pages + monthly scheduled ETL)
 ```mermaid
 flowchart LR
     subgraph Sources["Official Open Data Sources"]
-        ECB["ECB REST API (Euribor 12M)"]
+        ECB["ECB REST API (Euribor 12M + MIR TIN)"]
         INE["INE API (Madrid IPV)"]
         MAD["Madrid Open Data (Barrio 04.4)"]
     end
@@ -177,6 +183,7 @@ flowchart LR
 | `src/app/features/forms/` | Collapsible mobile-first input cards for property/financing, taxation & recurring expenses, renovation, and household capacity. |
 | `src/app/features/results/` | Live KPI cards, equity projection, risk gauge, capital breakdown, and French amortization schedule table. |
 | `src/app/features/market/` | `MarketObservatoryComponent` with interactive SVG price spread chart, smart counter-offer engine, and Euribor stress tests. |
+| `src/app/features/wizard/` | `GuindaleraWizardComponent` with 4-step guided flow, built/usable `m²` conversion (`1.18`), asking vs. negotiated comparison, and Simulator scenario export. |
 | `src/app/features/scenarios/` | `ScenarioManagerComponent` tabs, rename/duplicate/delete modal flows, JSON backup export/import, and local wipe controls. |
 | `src/app/shared/` | `HeaderComponent` (integrating `ThemeService`), `NumericSliderInputComponent`, `StatusBadgeComponent`, and `CurrencyFormatPipe`. |
 | `scripts/update-market-data.ts` | Timeout-protected (`10s`) Node 22 ETL script with numeric bounds checks for automated monthly market updates. |
@@ -207,7 +214,7 @@ spanish-mortgage-planner/
 │   └── app/
 │       ├── app.config.ts               # Zoneless CD + Service Worker registration
 │       ├── core/                       # Models & services (+ Vitest specs)
-│       ├── features/                   # dashboard, forms, results, market, scenarios
+│       ├── features/                   # dashboard, forms, results, wizard, market, scenarios
 │       └── shared/                     # Header, slider input, status badge, currency pipe
 ├── AGENTS.md                           # Project architecture & agent guidelines
 ├── ngsw-config.json                    # Freshness dataGroup for monthly market JSON

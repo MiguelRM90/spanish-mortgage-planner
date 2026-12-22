@@ -27,8 +27,9 @@ import {
   AmortizationTableComponent,
 } from '../results';
 import { MarketObservatoryComponent } from '../market';
+import { GuindaleraWizardComponent } from '../wizard';
 
-export type DashboardTab = 'simulator' | 'market';
+export type DashboardTab = 'simulator' | 'wizard' | 'market';
 export type MobileSimulatorSection = 'inputs' | 'results';
 
 @Component({
@@ -48,6 +49,7 @@ export type MobileSimulatorSection = 'inputs' | 'results';
     RiskAssessmentComponent,
     CapitalBreakdownComponent,
     AmortizationTableComponent,
+    GuindaleraWizardComponent,
     MarketObservatoryComponent,
   ],
   templateUrl: './dashboard.component.html',
@@ -60,6 +62,7 @@ export class DashboardComponent {
   private readonly inputsContainer = viewChild<ElementRef<HTMLElement>>('simulatorInputs');
   private readonly resultsContainer = viewChild<ElementRef<HTMLElement>>('simulatorResults');
   private readonly simulatorTabBtn = viewChild<ElementRef<HTMLButtonElement>>('simulatorTabBtn');
+  private readonly wizardTabBtn = viewChild<ElementRef<HTMLButtonElement>>('wizardTabBtn');
   private readonly marketTabBtn = viewChild<ElementRef<HTMLButtonElement>>('marketTabBtn');
 
   public readonly activeTab = signal<DashboardTab>('simulator');
@@ -116,10 +119,18 @@ export class DashboardComponent {
     targetEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  public onWizardScenarioExported(): void {
+    this.activeTab.set('simulator');
+  }
+
   public onTabKeydown(event: KeyboardEvent, currentTab: DashboardTab): void {
+    const order: ReadonlyArray<DashboardTab> = ['simulator', 'wizard', 'market'];
+    const currentIndex = order.indexOf(currentTab);
     let nextTab: DashboardTab | null = null;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-      nextTab = currentTab === 'simulator' ? 'market' : 'simulator';
+    if (event.key === 'ArrowRight') {
+      nextTab = order[(currentIndex + 1) % order.length];
+    } else if (event.key === 'ArrowLeft') {
+      nextTab = order[(currentIndex - 1 + order.length) % order.length];
     } else if (event.key === 'Home') {
       nextTab = 'simulator';
     } else if (event.key === 'End') {
@@ -132,7 +143,12 @@ export class DashboardComponent {
 
     event.preventDefault();
     this.activeTab.set(nextTab);
-    const targetRef = nextTab === 'simulator' ? this.simulatorTabBtn() : this.marketTabBtn();
+    const targetRef =
+      nextTab === 'simulator'
+        ? this.simulatorTabBtn()
+        : nextTab === 'wizard'
+          ? this.wizardTabBtn()
+          : this.marketTabBtn();
     targetRef?.nativeElement.focus();
   }
 }

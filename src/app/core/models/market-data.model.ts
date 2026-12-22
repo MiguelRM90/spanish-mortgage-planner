@@ -20,6 +20,11 @@ export interface EuriborRates {
   lastUpdated: string;
 }
 
+export interface BankMortgageRates {
+  averageNewLoanTin: number; // ECB MIR new housing loans average rate in Spain (%)
+  lastUpdated: string;
+}
+
 export interface GuindaleraMarketReport {
   neighborhoodName: string;    // "La Guindalera (Distrito 04 - Salamanca, Madrid)"
   postalCode: string;          // "28028"
@@ -33,5 +38,6 @@ export interface GuindaleraMarketReport {
   trendDiagnosis: string;
   historicalSeries: MarketQuarterRecord[];
   euribor: EuriborRates;
+  mortgageRates: BankMortgageRates;
 }
 

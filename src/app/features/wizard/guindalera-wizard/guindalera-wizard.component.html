@@ -1,0 +1,549 @@
+<div class="space-y-6">
+  <!-- Hero Header -->
+  <div class="smp-market-hero bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+    <div class="absolute -right-10 -bottom-10 w-64 h-64 rounded-full bg-indigo-500/10 pointer-events-none blur-2xl"></div>
+    <div class="relative z-10 max-w-3xl space-y-2.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
+          🧭 Asistente rápido · La Guindalera (28028)
+        </span>
+        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/20">
+          TIN bancario BCE MIR + Precios reales
+        </span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">
+        ¿Cuánto dinero necesitas para comprar este piso?
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        Responde 4 preguntas rápidas sobre el piso que has visto en La Guindalera. Calculamos el ahorro mínimo real, los ingresos recomendados y te lo preparamos listo para afinar en el Simulador.
+      </p>
+    </div>
+  </div>
+
+  <!-- Stepper Progress Card -->
+  <div class="smp-card p-4 space-y-3">
+    <div class="flex items-center justify-between text-xs">
+      <span class="font-bold smp-text-primary">Paso {{ currentStep() }} de 5</span>
+      <span class="smp-text-secondary font-medium tabular-nums">{{ progressPercent() | number:'1.0-0' }}% completado</span>
+    </div>
+
+    <div class="smp-wizard-progress-track">
+      <div class="smp-wizard-progress-fill" [style.width.%]="progressPercent()"></div>
+    </div>
+
+    <div class="smp-wizard-steps" role="navigation" aria-label="Pasos del asistente">
+      @for (item of stepsMeta; track item.step) {
+        <button
+          type="button"
+          class="smp-wizard-step-btn min-h-11"
+          [class.smp-wizard-step-btn--active]="currentStep() === item.step"
+          [class.smp-wizard-step-btn--done]="currentStep() > item.step"
+          [attr.aria-current]="currentStep() === item.step ? 'step' : null"
+          (click)="goToStep(item.step)"
+        >
+          <span class="smp-wizard-step-num">{{ item.step }}</span>
+          <span class="smp-wizard-step-label">{{ item.shortLabel }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Wizard Step Content -->
+  @if (currentStep() === 1) {
+    <div class="smp-card p-5 sm:p-8 space-y-6 animate-in fade-in">
+      <div class="space-y-1">
+        <span class="text-xs font-bold smp-text-brand uppercase tracking-wider">Pregunta 1 de 4</span>
+        <h2 class="text-lg font-extrabold smp-text-primary">¿Qué precio pide el anuncio?</h2>
+        <p class="text-xs sm:text-sm smp-text-secondary">
+          Introduce el precio publicado en el portal (Idealista, Fotocasa, inmobiliaria). Luego lo compararemos con el precio real de cierre en notaría.
+        </p>
+      </div>
+
+      <app-numeric-slider-input
+        label="Precio del piso anunciado (€)"
+        [value]="askingPrice()"
+        [min]="150000"
+        [max]="2500000"
+        [step]="5000"
+        unit="€"
+        prefix="€"
+        hint="Rango habitual en La Guindalera para pisos de 1 a 4 dormitorios."
+        (valueChange)="onAskingPriceChange($event)"
+      />
+
+      <div class="p-3.5 rounded-xl smp-panel-subtle text-xs smp-text-secondary">
+        💡 Referencia actual en <strong class="smp-text-primary">La Guindalera (28028)</strong>: oferta media en portales
+        <strong class="smp-text-primary tabular-nums">{{ report().currentAskingPricePerM2 | currencyFormat }}/m²</strong>
+        vs. escritura real notarial
+        <strong class="smp-text-primary tabular-nums">{{ report().currentRealPricePerM2 | currencyFormat }}/m²</strong>.
+      </div>
+    </div>
+  }
+
+  @if (currentStep() === 2) {
+    <div class="smp-card p-5 sm:p-8 space-y-6 animate-in fade-in">
+      <div class="space-y-1">
+        <span class="text-xs font-bold smp-text-brand uppercase tracking-wider">Pregunta 2 de 4</span>
+        <h2 class="text-lg font-extrabold smp-text-primary">¿Cuántos metros cuadrados tiene?</h2>
+        <p class="text-xs sm:text-sm smp-text-secondary">
+          Puedes introducir <strong>m² construidos</strong>, <strong>m² útiles</strong> o ambos (al menos uno es obligatorio). Si solo tienes uno, estimaremos el otro con el factor habitual <strong class="smp-text-primary">×{{ builtToUsableRatio }}</strong> de La Guindalera.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="space-y-1.5">
+          <label for="wizard-built-sqm" class="text-xs font-semibold smp-text-secondary block">
+            Metros cuadrados construidos (m²)
+          </label>
+          <div class="smp-wizard-input-wrap">
+            <input
+              id="wizard-built-sqm"
+              type="number"
+              inputmode="numeric"
+              min="15"
+              max="2000"
+              step="1"
+              placeholder="Ej: 95"
+              class="smp-wizard-input tabular-nums"
+              [value]="builtSqmInput() ?? ''"
+              (input)="onBuiltSqmInput($event)"
+            />
+            <span class="smp-wizard-input-suffix">m²</span>
+          </div>
+          <p class="smp-inline-hint">Dato principal de Idealista, Catastro y comparativa notarial.</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="wizard-usable-sqm" class="text-xs font-semibold smp-text-secondary block">
+            Metros cuadrados útiles (m²)
+          </label>
+          <div class="smp-wizard-input-wrap">
+            <input
+              id="wizard-usable-sqm"
+              type="number"
+              inputmode="numeric"
+              min="12"
+              max="2000"
+              step="1"
+              placeholder="Ej: 80"
+              class="smp-wizard-input tabular-nums"
+              [value]="usableSqmInput() ?? ''"
+              (input)="onUsableSqmInput($event)"
+            />
+            <span class="smp-wizard-input-suffix">m²</span>
+          </div>
+          <p class="smp-inline-hint">Superficie interior habitable real sin tabiques ni zonas comunes.</p>
+        </div>
+      </div>
+
+      @if (!surfaceResolution().isValid) {
+        <div class="p-3.5 rounded-xl smp-tint--danger text-xs font-semibold smp-text-danger" role="alert">
+          {{ surfaceResolution().errorMessage }}
+        </div>
+      } @else {
+        <div class="p-4 rounded-xl smp-tint--brand space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold smp-text-brand-strong">Superficie considerada para el cálculo</span>
+            @if (surfaceResolution().mode === 'both') {
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold smp-pill--success">Datos exactos</span>
+            } @else {
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold smp-pill--warning">Estimado con factor 1,18</span>
+            }
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div class="p-2.5 rounded-lg smp-panel-subtle">
+              <span class="text-[11px] smp-text-secondary block">
+                Construidos {{ surfaceResolution().isBuiltEstimated ? '(estimado)' : '(exacto)' }}
+              </span>
+              <span class="text-base font-extrabold smp-text-primary tabular-nums">
+                {{ surfaceResolution().effectiveBuiltSqm }} m²
+              </span>
+            </div>
+            <div class="p-2.5 rounded-lg smp-panel-subtle">
+              <span class="text-[11px] smp-text-secondary block">
+                Útiles {{ surfaceResolution().isUsableEstimated ? '(estimado)' : '(exacto)' }}
+              </span>
+              <span class="text-base font-extrabold smp-text-primary tabular-nums">
+                {{ surfaceResolution().effectiveUsableSqm }} m²
+              </span>
+            </div>
+          </div>
+
+          @if (surfaceResolution().mode === 'usable_only') {
+            <p class="smp-text-secondary">
+              Usamos <strong>{{ surfaceResolution().effectiveBuiltSqm }} m² construidos estimados</strong> para comparar de igual a igual con Idealista, escrituras notariales y costes de reforma.
+            </p>
+          } @else if (surfaceResolution().mode === 'built_only') {
+            <p class="smp-text-secondary">
+              Estimamos unos <strong>{{ surfaceResolution().effectiveUsableSqm }} m² útiles</strong> aproximados. Puedes añadir el dato exacto si lo conoces.
+            </p>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (currentStep() === 3) {
+    <div class="smp-card p-5 sm:p-8 space-y-6 animate-in fade-in">
+      <div class="space-y-1">
+        <span class="text-xs font-bold smp-text-brand uppercase tracking-wider">Pregunta 3 de 4</span>
+        <h2 class="text-lg font-extrabold smp-text-primary">¿Vas a reformar la vivienda?</h2>
+        <p class="text-xs sm:text-sm smp-text-secondary">
+          Mismos niveles de calidad que en el Simulador para <strong>{{ surfaceResolution().effectiveBuiltSqm }} m² construidos</strong> (incluye 10% IVA reducido + 4% ICIO del Ayuntamiento de Madrid).
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="group" aria-label="Nivel de reforma">
+        @for (option of renovationOptions; track option.value) {
+          <button
+            type="button"
+            class="smp-choice-card min-h-11 p-4 text-left rounded-xl transition-all flex flex-col justify-between gap-2"
+            [class.smp-choice-card--success]="renovationQuality() === option.value"
+            [attr.aria-pressed]="renovationQuality() === option.value"
+            (click)="selectRenovationQuality(option.value)"
+          >
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-bold">{{ option.label }}</span>
+                <span class="text-xs font-semibold tabular-nums" [class.smp-text-success]="option.recommended" [class.smp-text-secondary]="!option.recommended">
+                  {{ option.costLabel }}
+                </span>
+              </div>
+              <p class="text-xs smp-text-secondary leading-relaxed">{{ option.description }}</p>
+            </div>
+            <div class="pt-2 border-t smp-border-subtle flex items-center justify-between text-xs">
+              <span class="smp-text-secondary">Total estimado (imp. incl.)</span>
+              <span class="font-extrabold smp-text-primary tabular-nums">
+                {{ getRenovationTotalForQuality(option.value) | currencyFormat }}
+              </span>
+            </div>
+          </button>
+        }
+      </div>
+
+      <div class="p-3.5 rounded-xl smp-panel-subtle flex items-center justify-between gap-2 text-xs">
+        <span class="smp-text-secondary">Partida de reforma incluida en el ahorro mínimo:</span>
+        <span class="font-extrabold smp-text-success text-sm tabular-nums">
+          {{ renovationPreview().totalRenovationCost | currencyFormat }}
+        </span>
+      </div>
+    </div>
+  }
+
+  @if (currentStep() === 4) {
+    <div class="smp-card p-5 sm:p-8 space-y-6 animate-in fade-in">
+      <div class="space-y-1">
+        <span class="text-xs font-bold smp-text-brand uppercase tracking-wider">Pregunta 4 de 4</span>
+        <h2 class="text-lg font-extrabold smp-text-primary">¿Es de segunda mano u obra nueva?</h2>
+        <p class="text-xs sm:text-sm smp-text-secondary">
+          Aplicamos los tipos generales vigentes en la <strong>Comunidad de Madrid</strong>. Si tienes derecho a tipos reducidos, podrás ajustarlos después en el Simulador.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" role="group" aria-label="Régimen fiscal de la compra">
+        <button
+          type="button"
+          class="smp-choice-card min-h-11 p-5 text-left rounded-xl transition-all space-y-2"
+          [class.smp-choice-card--brand]="propertyTaxRegime() === 'resale'"
+          [attr.aria-pressed]="propertyTaxRegime() === 'resale'"
+          (click)="selectTaxRegime('resale')"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-extrabold">🏠 Segunda mano</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold smp-pill--brand tabular-nums">6,0% ITP</span>
+          </div>
+          <p class="text-xs smp-text-secondary leading-relaxed">
+            Impuesto de Transmisiones Patrimoniales en Madrid. <strong>0% AJD</strong> de compraventa para el comprador (Art. 31.2 TRLITPAJD).
+          </p>
+        </button>
+
+        <button
+          type="button"
+          class="smp-choice-card min-h-11 p-5 text-left rounded-xl transition-all space-y-2"
+          [class.smp-choice-card--brand]="propertyTaxRegime() === 'new_build'"
+          [attr.aria-pressed]="propertyTaxRegime() === 'new_build'"
+          (click)="selectTaxRegime('new_build')"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-extrabold">🏗️ Obra nueva</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold smp-pill--warning tabular-nums">10,75% IVA+AJD</span>
+          </div>
+          <p class="text-xs smp-text-secondary leading-relaxed">
+            Primera entrega directa del promotor: <strong>10,0% IVA</strong> general + <strong>0,75% AJD</strong> de escritura en la Comunidad de Madrid.
+          </p>
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (currentStep() === 5) {
+    <div class="space-y-5 animate-in fade-in">
+      <!-- Market Positioning & Bank Rate Header -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Market Check -->
+        <div class="smp-card p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold smp-text-primary">📍 Termómetro del anuncio en La Guindalera</h2>
+            <span
+              class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+              [class.smp-pill--success]="marketComparison().status === 'below_real'"
+              [class.smp-pill--warning]="marketComparison().status === 'in_line'"
+              [class.smp-pill--danger]="marketComparison().status === 'above_asking'"
+            >
+              {{ marketComparison().label }}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2.5 rounded-xl smp-tint--brand">
+              <span class="text-[10px] smp-text-secondary block">Este piso</span>
+              <span class="text-sm font-black smp-text-brand-strong tabular-nums">
+                {{ marketComparison().askingPerM2 | currencyFormat }}/m²
+              </span>
+            </div>
+            <div class="p-2.5 rounded-xl smp-panel-subtle">
+              <span class="text-[10px] smp-text-secondary block">Idealista (oferta)</span>
+              <span class="text-sm font-bold smp-text-primary tabular-nums">
+                {{ report().currentAskingPricePerM2 | currencyFormat }}/m²
+              </span>
+            </div>
+            <div class="p-2.5 rounded-xl smp-panel-subtle">
+              <span class="text-[10px] smp-text-secondary block">Notaría (real)</span>
+              <span class="text-sm font-bold smp-text-success tabular-nums">
+                {{ report().currentRealPricePerM2 | currencyFormat }}/m²
+              </span>
+            </div>
+          </div>
+
+          <p class="text-xs smp-text-secondary">
+            Frente al precio escriturado real ({{ report().currentRealPricePerM2 | currencyFormat }}/m²), el anuncio está un
+            <strong class="smp-text-primary tabular-nums">
+              {{ marketComparison().realDiffPercent >= 0 ? '+' : '' }}{{ marketComparison().realDiffPercent | number:'1.1-1' }}%
+            </strong>
+            en <strong class="smp-text-primary">{{ surfaceResolution().effectiveBuiltSqm }} m² construidos</strong>
+            @if (surfaceResolution().isBuiltEstimated) {
+              <span>(estimados desde {{ surfaceResolution().effectiveUsableSqm }} m² útiles × {{ builtToUsableRatio }}).</span>
+            } @else {
+              <span>({{ surfaceResolution().effectiveUsableSqm }} m² útiles{{ surfaceResolution().isUsableEstimated ? ' estimados' : '' }}).</span>
+            }
+          </p>
+        </div>
+
+        <!-- Bank Interest Rate & Assumptions -->
+        <div class="smp-card p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold smp-text-primary">🏦 Tipo hipotecario de referencia</h2>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold smp-pill--info">
+              BCE MIR · {{ bankMortgageRates().lastUpdated }}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl smp-tint--success">
+              <span class="text-[11px] smp-text-success block font-semibold">TIN medio bancos (España)</span>
+              <span class="text-xl font-black smp-text-success-strong tabular-nums">
+                {{ bankMortgageRates().averageNewLoanTin | number:'1.2-2' }}%
+              </span>
+            </div>
+            <div class="p-3 rounded-xl smp-panel-subtle">
+              <span class="text-[11px] smp-text-secondary block font-semibold">Euríbor 12M actual</span>
+              <span class="text-xl font-extrabold smp-text-primary tabular-nums">
+                {{ report().euribor.currentMonthly | number:'1.2-2' }}%
+              </span>
+            </div>
+          </div>
+
+          <p class="text-[11px] smp-text-secondary leading-relaxed">
+            Supuestos base: <strong>80% financiación</strong> a <strong>30 años</strong>, gastos de cierre estándar en Madrid (<strong>2.500 €</strong>: notaría, registro, gestoría y tasación) y reforma pagada con ahorros propios.
+          </p>
+        </div>
+      </div>
+
+      <!-- Dual Scenario Summary: Asking vs Negotiated -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Column 1: Asking Price -->
+        <div class="smp-card p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2 border-b smp-border-subtle pb-3">
+            <div>
+              <span class="text-[11px] font-bold smp-text-secondary uppercase tracking-wider">Escenario 1</span>
+              <h3 class="text-base font-extrabold smp-text-primary">Pagando el precio del anuncio</h3>
+            </div>
+            <span class="text-lg font-black smp-text-primary tabular-nums">
+              {{ askingSummary().price | currencyFormat }}
+            </span>
+          </div>
+
+          <div class="p-4 rounded-2xl smp-panel-subtle space-y-1">
+            <span class="text-xs font-semibold smp-text-secondary block">Dinero mínimo ahorrado necesario</span>
+            <span class="text-2xl font-black smp-text-primary tabular-nums">
+              {{ askingSummary().results.totalInitialCapitalNeeded | currencyFormat }}
+            </span>
+          </div>
+
+          <div class="space-y-1.5 text-xs smp-text-secondary">
+            <div class="flex justify-between gap-2">
+              <span>Entrada (20% del precio):</span>
+              <span class="font-semibold smp-text-primary tabular-nums">{{ askingSummary().results.downPayment | currencyFormat }}</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span>Impuestos ({{ propertyTaxRegime() === 'new_build' ? 'IVA + AJD 10,75%' : 'ITP 6%' }}):</span>
+              <span class="font-semibold smp-text-primary tabular-nums">{{ askingSummary().results.totalPurchaseTaxAmount | currencyFormat }}</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span>Gastos notaría, registro, gestoría, tasación:</span>
+              <span class="font-semibold smp-text-primary tabular-nums">2.500 €</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span>Reforma estimada (impuestos incl.):</span>
+              <span class="font-semibold smp-text-primary tabular-nums">{{ askingSummary().results.unfinancedRenovationAmount | currencyFormat }}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t smp-border-subtle">
+            <div class="p-3 rounded-xl smp-tint--brand">
+              <span class="text-[10px] smp-text-secondary block">Cuota (80% · 30 años)</span>
+              <span class="text-base font-extrabold smp-text-brand-strong tabular-nums">
+                {{ askingSummary().results.monthlyPayment | currencyFormat }}/mes
+              </span>
+              <span class="text-[10px] smp-text-secondary block tabular-nums">
+                Préstamo: {{ askingSummary().results.totalLoanCapital | currencyFormat }}
+              </span>
+            </div>
+            <div class="p-3 rounded-xl smp-panel-subtle">
+              <span class="text-[10px] smp-text-secondary block">Ingreso neto mínimo (35%)</span>
+              <span class="text-base font-extrabold smp-text-primary tabular-nums">
+                {{ askingSummary().minMonthlyNetIncome | currencyFormat }}/mes
+              </span>
+              <span class="text-[10px] smp-text-secondary block tabular-nums">
+                {{ askingSummary().minAnnualNetIncome | currencyFormat }}/año
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="pwa-btn pwa-btn--secondary w-full min-h-11"
+            (click)="exportToSimulator('asking')"
+          >
+            Pasar al Simulador con precio anuncio →
+          </button>
+        </div>
+
+        <!-- Column 2: Negotiated Price -->
+        <div class="smp-card smp-card--success p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2 border-b smp-border-subtle pb-3">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold smp-text-success uppercase tracking-wider">Escenario 2 · Recomendado</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold smp-pill--success tabular-nums">
+                  -{{ report().averageNegotiationDiscount | number:'1.1-2' }}%
+                </span>
+              </div>
+              <h3 class="text-base font-extrabold smp-text-primary">Con el regateo medio de Guindalera</h3>
+            </div>
+            <span class="text-lg font-black smp-text-success-strong tabular-nums">
+              {{ negotiatedSummary().price | currencyFormat }}
+            </span>
+          </div>
+
+          <div class="p-4 rounded-2xl smp-tint--success space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold smp-text-success block">Dinero mínimo ahorrado necesario</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold smp-pill--success tabular-nums">
+                Ahorras {{ cashSavedByNegotiating() | currencyFormat }} en efectivo
+              </span>
+            </div>
+            <span class="text-2xl font-black smp-text-success-strong tabular-nums">
+              {{ negotiatedSummary().results.totalInitialCapitalNeeded | currencyFormat }}
+            </span>
+          </div>
+
+          <div class="space-y-1.5 text-xs smp-text-secondary">
+            <div class="flex justify-between gap-2">
+              <span>Entrada (20% del precio):</span>
+              <span class="font-semibold smp-text-primary tabular-nums">{{ negotiatedSummary().results.downPayment | currencyFormat }}</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span>Impuestos ({{ propertyTaxRegime() === 'new_build' ? 'IVA + AJD 10,75%' : 'ITP 6%' }}):</span>
+              <span class="font-semibold smp-text-primary tabular-nums">{{ negotiatedSummary().results.totalPurchaseTaxAmount | currencyFormat }}</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span>Gastos notaría, registro, gestoría, tasación:</span>
+              <span class="font-semibold smp-text-primary tabular-nums">2.500 €</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span>Reforma estimada (impuestos incl.):</span>
+              <span class="font-semibold smp-text-primary tabular-nums">{{ negotiatedSummary().results.unfinancedRenovationAmount | currencyFormat }}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t smp-border-subtle">
+            <div class="p-3 rounded-xl smp-tint--success">
+              <span class="text-[10px] smp-text-success block">Cuota (80% · 30 años)</span>
+              <span class="text-base font-extrabold smp-text-success-strong tabular-nums">
+                {{ negotiatedSummary().results.monthlyPayment | currencyFormat }}/mes
+              </span>
+              <span class="text-[10px] smp-text-success block tabular-nums">
+                -{{ monthlyPaymentSavedByNegotiating() | currencyFormat:true }}/mes vs anuncio
+              </span>
+            </div>
+            <div class="p-3 rounded-xl smp-panel-subtle">
+              <span class="text-[10px] smp-text-secondary block">Ingreso neto mínimo (35%)</span>
+              <span class="text-base font-extrabold smp-text-primary tabular-nums">
+                {{ negotiatedSummary().minMonthlyNetIncome | currencyFormat }}/mes
+              </span>
+              <span class="text-[10px] smp-text-secondary block tabular-nums">
+                {{ negotiatedSummary().minAnnualNetIncome | currencyFormat }}/año
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="pwa-btn pwa-btn--primary w-full min-h-11"
+            (click)="exportToSimulator('negotiated')"
+          >
+            Pasar al Simulador con precio negociado →
+          </button>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl smp-panel-subtle text-xs smp-text-secondary text-center">
+        Al pulsar cualquiera de los dos botones se creará un <strong>nuevo escenario</strong> en el Simulador precargado con el ahorro e ingresos mínimos de equilibrio para que pruebes tus propios números, financiación de reforma o tipos reducidos.
+      </div>
+    </div>
+  }
+
+  <!-- Step Navigation Controls -->
+  <div class="flex items-center justify-between gap-3 pt-1">
+    <button
+      type="button"
+      class="smp-action-btn min-h-11 px-4 py-2 rounded-xl text-sm font-bold"
+      [disabled]="currentStep() === 1"
+      [class.opacity-40]="currentStep() === 1"
+      (click)="prevStep()"
+    >
+      ← Anterior
+    </button>
+
+    @if (currentStep() < 5) {
+      <button
+        type="button"
+        class="pwa-btn pwa-btn--primary min-h-11 px-5"
+        [disabled]="!canAdvance()"
+        (click)="nextStep()"
+      >
+        {{ currentStep() === 4 ? 'Ver resumen y dinero necesario →' : 'Siguiente →' }}
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="smp-action-btn min-h-11 px-4 py-2 rounded-xl text-xs font-bold"
+        (click)="goToStep(1)"
+      >
+        ↺ Revisar respuestas
+      </button>
+    }
+  </div>
+</div>

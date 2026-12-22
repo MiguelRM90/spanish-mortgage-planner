@@ -64,9 +64,11 @@ describe('AppComponent', () => {
     const tablist = compiled.querySelector('[role="tablist"]');
     const tabs = Array.from(compiled.querySelectorAll('[role="tab"]')) as HTMLButtonElement[];
     expect(tablist).toBeTruthy();
-    expect(tabs.length).toBe(2);
+    expect(tabs.length).toBe(3);
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
     expect(tabs[1].getAttribute('aria-selected')).toBe('false');
+    expect(tabs[2].getAttribute('aria-selected')).toBe('false');
+    expect(compiled.querySelector('app-scenario-manager')).toBeTruthy();
     expect(compiled.querySelector('[role="tabpanel"]')).toBeTruthy();
 
     tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
@@ -74,7 +76,22 @@ describe('AppComponent', () => {
 
     expect(tabs[0].getAttribute('aria-selected')).toBe('false');
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    expect(compiled.querySelector('app-scenario-manager')).toBeNull();
+    expect(compiled.querySelector('#panel-wizard[role="tabpanel"]')).toBeTruthy();
+
+    tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    fixture.detectChanges();
+
+    expect(tabs[1].getAttribute('aria-selected')).toBe('false');
+    expect(tabs[2].getAttribute('aria-selected')).toBe('true');
+    expect(compiled.querySelector('app-scenario-manager')).toBeTruthy();
     expect(compiled.querySelector('#panel-market[role="tabpanel"]')).toBeTruthy();
+
+    tabs[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    fixture.detectChanges();
+
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    expect(compiled.querySelector('#panel-wizard[role="tabpanel"]')).toBeTruthy();
   });
 
   it('should render header theme toggle and switch between dark and system light modes', async () => {

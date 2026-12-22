@@ -4,7 +4,7 @@ Instructions and architecture reference for AI coding agents and contributors wo
 
 ## Project Summary
 
-**Spanish Mortgage Planner** is a 100% local-first, offline-capable Angular 22 Progressive Web App (PWA) for simulating Spanish residential property purchases with a focus on the **Comunidad de Madrid** (specifically Barrio 04.4 **La Guindalera**, Distrito 04 Salamanca, postal code `28028`). It combines a French mortgage amortization engine, Madrid purchase taxation (`ITP` vs. `IVA + AJD`), parametric 10-trade renovation budgeting (`IVA 10%` + `ICIO 4%`), recurring ownership costs, a quarterly market observatory, 12M Euribor stress tests, and multi-scenario comparison persisted solely in `localStorage`.
+**Spanish Mortgage Planner** is a 100% local-first, offline-capable Angular 22 Progressive Web App (PWA) for simulating Spanish residential property purchases with a focus on the **Comunidad de Madrid** (specifically Barrio 04.4 **La Guindalera**, Distrito 04 Salamanca, postal code `28028`). It combines a French mortgage amortization engine, Madrid purchase taxation (`ITP` vs. `IVA + AJD`), parametric 10-trade renovation budgeting (`IVA 10%` + `ICIO 4%`), recurring ownership costs, a step-by-step **La Guindalera Purchase Wizard**, a quarterly market observatory, 12M Euribor stress tests, and multi-scenario comparison persisted solely in `localStorage`.
 
 ## Technology Stack & Tooling
 
@@ -25,9 +25,9 @@ Instructions and architecture reference for AI coding agents and contributors wo
 - **Directory Layout** (with barrel `index.ts` exports):
   - `src/app/core/models/`: Domain interfaces (`MortgageInputs`, `MortgageResults`, `RenovationInputs`, `Scenario`, `MarketData`).
   - `src/app/core/services/`: Stateless calculators (`MortgageCalculatorService`, `RenovationCalculatorService`), `MarketDataService` (with runtime JSON validation), and `ScenarioService` (sanitized `localStorage` persistence).
-  - `src/app/features/`: Feature modules (`dashboard/`, `forms/`, `results/`, `market/`, `scenarios/`).
+  - `src/app/features/`: Feature modules (`dashboard/`, `forms/`, `results/`, `wizard/`, `market/`, `scenarios/`).
   - `src/app/shared/`: Reusable UI components and `CurrencyFormatPipe`.
-  - `scripts/update-market-data.ts`: Automated monthly market data ETL updating `public/data/guindalera-market-data.json`.
+  - `scripts/update-market-data.ts`: Automated monthly market data ETL updating `public/data/guindalera-market-data.json` (12M Euribor + ECB MIR Spain average new housing loan TIN + public housing indices).
 
 ## Common Commands
 
@@ -37,7 +37,7 @@ Instructions and architecture reference for AI coding agents and contributors wo
 | `pnpm test --watch=false` | Run the Vitest unit test suite once |
 | `pnpm build` | Build production bundle into `dist/spanish-mortgage-planner` |
 | `pnpm run build:gh-pages` | Build with `--base-href /spanish-mortgage-planner/` |
-| `pnpm run update-data` | Run the ETL script to sync latest 12M Euribor & public indices |
+| `pnpm run update-data` | Run the ETL script to sync latest 12M Euribor, ECB MIR bank mortgage TIN & public indices |
 | `pnpm run add-quarter` | Interactively append a quarterly La Guindalera market data point |
 
 ## Mandatory Project Rules

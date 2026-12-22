@@ -115,6 +115,25 @@ function validateMarketReportPayload(data: unknown): void {
     throw new Error(`Invalid euribor.lastUpdated: ${String(euriborRecord['lastUpdated'])}`);
   }
 
+  const mortgageRates = report['mortgageRates'];
+  if (typeof mortgageRates !== 'object' || mortgageRates === null || Array.isArray(mortgageRates)) {
+    throw new Error('Missing or invalid mortgageRates object.');
+  }
+  const mortgageRatesRecord = mortgageRates as Record<string, unknown>;
+  if (!isFiniteInRange(mortgageRatesRecord['averageNewLoanTin'], 0.1, 25)) {
+    throw new Error(
+      `Invalid mortgageRates.averageNewLoanTin: ${String(mortgageRatesRecord['averageNewLoanTin'])}`
+    );
+  }
+  if (
+    typeof mortgageRatesRecord['lastUpdated'] !== 'string' ||
+    !/^\d{4}-\d{2}$/.test(mortgageRatesRecord['lastUpdated'])
+  ) {
+    throw new Error(
+      `Invalid mortgageRates.lastUpdated: ${String(mortgageRatesRecord['lastUpdated'])}`
+    );
+  }
+
   const series = report['historicalSeries'];
   if (!Array.isArray(series) || series.length === 0) {
     throw new Error('historicalSeries must be a non-empty array.');
@@ -183,6 +202,38 @@ async function fetchLatestEuribor(): Promise<number | null> {
     }
   } catch (err) {
     console.warn('ℹ️ [BCE API] Sin conexión en este entorno (normal en local/sandbox). Manteniendo Euríbor actual.');
+  }
+  return null;
+}
+
+/**
+ * 1b. Fetch average new housing loan TIN in Spain from ECB MIR dataset
+ */
+async function fetchLatestBankMortgageRate(): Promise<number | null> {
+  try {
+    const url =
+      'https://data-api.ecb.europa.eu/service/data/MIR/M.ES.B.A2C.A.R.A.2250.EUR.N?lastNObservations=1&format=jsondata';
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    if (!response.ok) return null;
+    const json = (await response.json()) as EuriborApiResponse;
+    const series = json.dataSets?.[0]?.series;
+    if (!series) return null;
+    const firstSeriesKey = Object.keys(series)[0];
+    const obs = series[firstSeriesKey]?.observations;
+    if (!obs) return null;
+    const lastKey = Object.keys(obs).pop();
+    if (lastKey !== undefined && obs[lastKey]?.[0] !== undefined) {
+      const value = Math.round(obs[lastKey][0] * 100) / 100;
+      if (isFiniteInRange(value, 0.1, 25)) {
+        return value;
+      }
+      console.warn(`⚠️ [BCE MIR API] Out-of-bounds bank mortgage TIN ignored: ${value}`);
+    }
+  } catch {
+    console.warn('ℹ️ [BCE MIR API] Sin conexión en este entorno (normal en local/sandbox). Manteniendo TIN bancario actual.');
   }
   return null;
 }
@@ -367,9 +418,19 @@ async function run(): Promise<void> {
   const nextQ = getNextQuarter(lastRecord?.period || '2026-T2');
   let modified = false;
 
-  // 1. Sincronización Automática de Euríbor (BCE API)
-  console.log('\n[1/3] 📡 Consultando API del Banco Central Europeo (Euríbor 12M)...');
-  const liveEuribor = await fetchLatestEuribor();
+  if (!fileData.mortgageRates || typeof fileData.mortgageRates !== 'object') {
+    fileData.mortgageRates = {
+      averageNewLoanTin: 2.85,
+      lastUpdated: fileData.euribor?.lastUpdated || '2026-09',
+    };
+  }
+
+  // 1. Sincronización Automática de Euríbor y Tipo Medio Hipotecario (BCE API)
+  console.log('\n[1/3] 📡 Consultando API del Banco Central Europeo (Euríbor 12M y TIN medio MIR España)...');
+  const [liveEuribor, liveBankTin] = await Promise.all([
+    fetchLatestEuribor(),
+    fetchLatestBankMortgageRate(),
+  ]);
   if (liveEuribor !== null) {
     if (fileData.euribor.currentMonthly !== liveEuribor) {
       console.log(`   ✅ Euríbor actualizado: ${fileData.euribor.currentMonthly}% -> ${liveEuribor}%`);
@@ -378,6 +439,16 @@ async function run(): Promise<void> {
       modified = true;
     } else {
       console.log(`   ℹ️ El Euríbor ya está en su último valor cerrado (${liveEuribor}%).`);
+    }
+  }
+  if (liveBankTin !== null) {
+    if (fileData.mortgageRates.averageNewLoanTin !== liveBankTin) {
+      console.log(`   ✅ TIN medio bancario (MIR España) actualizado: ${fileData.mortgageRates.averageNewLoanTin}% -> ${liveBankTin}%`);
+      fileData.mortgageRates.averageNewLoanTin = liveBankTin;
+      fileData.mortgageRates.lastUpdated = new Date().toISOString().substring(0, 7);
+      modified = true;
+    } else {
+      console.log(`   ℹ️ El TIN medio bancario ya está en su último valor cerrado (${liveBankTin}%).`);
     }
   }
 

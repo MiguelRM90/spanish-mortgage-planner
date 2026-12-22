@@ -50,9 +50,16 @@ Preserve these exact financial, legal, and market-data invariants whenever modif
 ## 5. La Guindalera (`28028`) Market Observatory & ETL
 
 - Static dataset: `public/data/guindalera-market-data.json` (Barrio 04.4 La Guindalera, Distrito 04 Salamanca, postal code `28028`).
-- Quarterly series tracks `realPricePerM2` (notarized deeds), `askingPricePerM2` (portals), `transactionsCount`, `daysOnMarket`, and `negotiationSpreadPercent`, alongside 12M Euribor rates (`currentMonthly`, `historicalAverage12m`, `forecastOptimistic`, `forecastBase`, `forecastPessimistic`).
+- Quarterly series tracks `realPricePerM2` (notarized deeds), `askingPricePerM2` (portals), `transactionsCount`, `daysOnMarket`, and `negotiationSpreadPercent`, alongside 12M Euribor rates (`currentMonthly`, `historicalAverage12m`, `forecastOptimistic`, `forecastBase`, `forecastPessimistic`) and official average new housing loan bank TIN (`mortgageRates.averageNewLoanTin`, ECB `MIR` series `M.ES.B.A2C.A.R.A.2250.EUR.N`, bounded to `[0.1, 25]`).
 - `MarketDataService.calculateRecommendedOffer` tax savings MUST stay synchronized with the active scenario's `effectivePurchaseTaxRate` (`ITP` or `IVA + AJD`).
 - Whenever the market JSON schema changes, keep all three validators aligned:
   1. `scripts/update-market-data.ts` (`validateMarketReportPayload`, `10_000 ms` fetch timeout).
   2. `.github/workflows/update-market-data.yml` (schema check and `<= 80` changed lines guard).
   3. `src/app/core/services/market-data.service.ts` (`isValidMarketReport` and `FALLBACK_REPORT`).
+
+## 6. La Guindalera Purchase Wizard (`src/app/features/wizard/`)
+
+- Surface normalization: `BUILT_TO_USABLE_RATIO = 1.18`. At least one of built `m²` or usable `m²` is mandatory. When only one is entered, the missing figure is estimated with the `1.18` ratio and labeled as estimated. All market `€/m²`, renovation, and exported scenario calculations use the effective built `m²`.
+- Minimalist default assumptions: `80%` financing, `30` years term, `mortgageRates.averageNewLoanTin` bank TIN, standard Madrid closing fees (`2,500 €`: notary `1,000 €`, registry `500 €`, management `400 €`, appraisal `600 €`), cash-funded renovation (`financeRenovation: false`), and general Madrid tax rates (`ITP 6.0%` or `IVA 10.0% + AJD 0.75%`).
+- Minimum net household income recommended (35% Banco de España guideline): `minMonthlyNetIncome = Math.ceil(monthlyPayment / 0.35)`, `minAnnualNetIncome = minMonthlyNetIncome * 12`.
+- Exporting from the Wizard always creates a **new** scenario via `ScenarioService.addScenario` (supporting either `'asking'` or `'negotiated'` price), prefilling equilibrium `availableSavings` and `annualNetIncome`, and switches the dashboard to the Simulator tab.

@@ -52,6 +52,9 @@ jobs:
               if (!data.euribor || !Number.isFinite(data.euribor.currentMonthly) || data.euribor.currentMonthly < -5 || data.euribor.currentMonthly > 20) {
                 throw new Error("Invalid euribor.currentMonthly");
               }
+              if (!data.mortgageRates || !Number.isFinite(data.mortgageRates.averageNewLoanTin) || data.mortgageRates.averageNewLoanTin < 0.1 || data.mortgageRates.averageNewLoanTin > 25) {
+                throw new Error("Invalid mortgageRates.averageNewLoanTin");
+              }
               if (!Number.isFinite(data.currentRealPricePerM2) || data.currentRealPricePerM2 < 2000 || data.currentRealPricePerM2 > 25000) {
                 throw new Error("Invalid currentRealPricePerM2");
               }

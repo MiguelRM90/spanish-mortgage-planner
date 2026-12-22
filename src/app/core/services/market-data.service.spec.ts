@@ -20,6 +20,8 @@ describe('MarketDataService', () => {
     expect(report.currentRealPricePerM2).toBe(7150);
     expect(report.currentAskingPricePerM2).toBe(7820);
     expect(report.trend).toBe('stagnating');
+    expect(report.mortgageRates.averageNewLoanTin).toBe(2.85);
+    expect(service.bankMortgageRates().averageNewLoanTin).toBe(2.85);
     expect(report.historicalSeries.length).toBeGreaterThanOrEqual(18);
   });
 
@@ -68,6 +70,25 @@ describe('MarketDataService', () => {
       isValidMarketReport({
         ...validReport,
         euribor: { ...validReport.euribor, currentMonthly: 999 },
+      })
+    ).toBe(false);
+    expect(isValidMarketReport({ ...validReport, mortgageRates: null })).toBe(false);
+    expect(
+      isValidMarketReport({
+        ...validReport,
+        mortgageRates: { ...validReport.mortgageRates, averageNewLoanTin: 0 },
+      })
+    ).toBe(false);
+    expect(
+      isValidMarketReport({
+        ...validReport,
+        mortgageRates: { ...validReport.mortgageRates, averageNewLoanTin: -2 },
+      })
+    ).toBe(false);
+    expect(
+      isValidMarketReport({
+        ...validReport,
+        mortgageRates: { ...validReport.mortgageRates, averageNewLoanTin: 99 },
       })
     ).toBe(false);
     expect(isValidMarketReport({ ...validReport, historicalSeries: [] })).toBe(false);

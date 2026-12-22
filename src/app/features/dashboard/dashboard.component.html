@@ -1,6 +1,8 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
   <!-- Scenario Management Header -->
-  <app-scenario-manager />
+  @if (activeTab() !== 'wizard') {
+    <app-scenario-manager />
+  }
 
   <!-- Navigation Tabs -->
   <div class="flex flex-wrap items-center justify-between border-b pb-3 gap-2">
@@ -25,7 +27,23 @@
         <span>📊 Simulador</span>
       </button>
 
-      <!-- Tab 2: Market Observatory -->
+      <!-- Tab 2: Guindalera Purchase Wizard -->
+      <button
+        #wizardTabBtn
+        id="tab-wizard"
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'wizard'"
+        [attr.tabindex]="activeTab() === 'wizard' ? 0 : -1"
+        (click)="activeTab.set('wizard')"
+        (keydown)="onTabKeydown($event, 'wizard')"
+        class="smp-tab min-h-11 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 flex-1 sm:flex-initial"
+        [class.smp-tab--active]="activeTab() === 'wizard'"
+      >
+        <span>🧭 Asistente Guindalera</span>
+      </button>
+
+      <!-- Tab 3: Market Observatory -->
       <button
         #marketTabBtn
         id="tab-market"
@@ -128,7 +146,14 @@
     </section>
   }
 
-  <!-- Tab 2: Guindalera Real Estate Market Observatory & Euribor -->
+  <!-- Tab 2: Guindalera Quick Purchase Wizard -->
+  @if (activeTab() === 'wizard') {
+    <section id="panel-wizard" role="tabpanel" aria-labelledby="tab-wizard">
+      <app-guindalera-wizard (scenarioExported)="onWizardScenarioExported()" />
+    </section>
+  }
+
+  <!-- Tab 3: Guindalera Real Estate Market Observatory & Euribor -->
   @if (activeTab() === 'market') {
     <section id="panel-market" role="tabpanel" aria-labelledby="tab-market">
       <app-market-observatory />

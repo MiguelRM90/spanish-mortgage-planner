@@ -21,7 +21,7 @@ Sin anuncios · Sin cuentas · Sin servidores · **PWA 100% Offline**
   <img src="https://img.shields.io/badge/TypeScript-6.0%20strict-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 6.0 strict" />
   <img src="https://img.shields.io/badge/UI-pwa--ui--core-4338ca?style=flat-square" alt="pwa-ui-core" />
   <img src="https://img.shields.io/badge/PWA-100%25%20Offline-10b981?style=flat-square&logo=pwa&logoColor=white" alt="PWA 100% Offline" />
-  <img src="https://img.shields.io/badge/Vitest-47%20tests-6e9f18?style=flat-square&logo=vitest&logoColor=white" alt="Vitest 47 unit tests" />
+  <img src="https://img.shields.io/badge/Vitest-51%20tests-6e9f18?style=flat-square&logo=vitest&logoColor=white" alt="Vitest 51 unit tests" />
   <img src="https://img.shields.io/badge/Privacidad-Cero%20Rastreo-0f172a?style=flat-square" alt="Cero Rastreo" />
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/Licencia-MIT-64748b?style=flat-square" alt="Licencia MIT" />
@@ -90,6 +90,7 @@ Las calculadoras hipotecarias genéricas ignoran los impuestos reales de comprav
 | **Reforma e Impuestos Municipales** | No soportado | **Motor paramétrico de 10 gremios** (`850 / 1.100 / 1.350 €/m²` o personalizado) + `10% IVA` reducido + `4% ICIO` Madrid, doble financiación (efectivo vs. hipoteca) y proyección de *equity* |
 | **Esfuerzo Mensual Real** | Solo cuota hipotecaria | Cuota francesa **+ `communityFeeMonthly`, `ibiAnnual`, `homeInsuranceAnnual` y `lifeInsuranceAnnual` prorrateados** frente al límite del `35%` del Banco de España |
 | **Datos Reales vs. Anuncios** | Solo medias de portales | **Barrio 04.4 La Guindalera (`28028`)** serie trimestral escriturada vs. oferta (`2022–2026`), calculadora de contraoferta y ahorro fiscal, y test de estrés de Euríbor 12M (`1,75% / 2,20% / 3,65%`) |
+| **Asistente Rápido Guiado** | Formularios complejos desde el inicio | **Asistente paso a paso para La Guindalera** (4 preguntas): estima construidos/útiles (`×1,18`), aplica el TIN bancario medio BCE MIR, compara anuncio vs. regateo medio y crea un nuevo escenario en el Simulador |
 | **Ergonomía Offline y Móvil** | Formularios de escritorio lentos en móvil | **PWA Angular 22 sin Zone.js**, barra fija `< lg` con resumen en vivo, controles táctiles `≥ 44px`, teclados `inputmode` numéricos y modo Claro/Oscuro adaptativo |
 
 ---
@@ -122,7 +123,12 @@ donde $P$ es el capital total financiado (hipoteca del inmueble + parte financia
 - **Calculadora de Contraoferta Inteligente**: estima el precio recomendado de oferta, el descuento en efectivo y el ahorro fiscal sincronizado con el tipo impositivo efectivo del escenario activo (`ITP` o `IVA + AJD`), con aplicación en un clic al simulador.
 - **Radar de Euríbor 12M**: somete la cuota del escenario activo a pruebas de estrés bajo escenarios Optimista (`1,75%`), Base (`2,20%`) y Pesimista (`3,65%`) usando el mismo motor francés.
 
-### 6. Gestión Multi-Escenario
+### 6. Asistente de Compra en La Guindalera (Wizard)
+- Flujo guiado en **4 pasos** (*precio anuncio*, *superficie construida y/o útil*, *nivel de reforma* y *segunda mano u obra nueva*) con normalización automática `×1,18` entre `m²` útiles y construidos cuando solo se informa uno de ellos.
+- Usa el **TIN medio oficial de nuevas hipotecas en España** (serie BCE `MIR` `M.ES.B.A2C.A.R.A.2250.EUR.N`) junto al precio real notarial vs. oferta de portales en `28028`.
+- Compara el ahorro líquido mínimo e ingresos netos familiares recomendados (regla del `35%` BdE) tanto con el **precio del anuncio** como con el **precio negociado medio**, permitiendo crear un nuevo escenario en el Simulador con cualquiera de los dos.
+
+### 7. Gestión Multi-Escenario
 - Mantén múltiples simulaciones de pisos o tipos de interés en paralelo mediante pestañas superiores (`ScenarioManagerComponent`).
 - Crea, renombra, duplica, elimina, restaura valores por defecto, borra el almacenamiento local y exporta o importa copias de seguridad en JSON sanitizado.
 
@@ -141,7 +147,7 @@ Backend         ninguno         (GitHub Pages estático + ETL mensual programado
 ```mermaid
 flowchart LR
     subgraph Sources["Fuentes Oficiales de Datos Abiertos"]
-        ECB["ECB REST API (Euríbor 12M)"]
+        ECB["ECB REST API (Euríbor 12M + MIR TIN)"]
         INE["API INE (IPV Madrid)"]
         MAD["Datos Abiertos Madrid (Barrio 04.4)"]
     end
@@ -177,6 +183,7 @@ flowchart LR
 | `src/app/features/forms/` | Tarjetas de entrada plegables *mobile-first* para inmueble/financiación, fiscalidad y gastos recurrentes, reforma y capacidad del hogar. |
 | `src/app/features/results/` | Tarjetas KPI en vivo, proyección de patrimonio, indicador de riesgo, desglose de capital y tabla de amortización francesa. |
 | `src/app/features/market/` | `MarketObservatoryComponent` con gráfico SVG interactivo de brecha de precios, motor de contraoferta y test de estrés de Euríbor. |
+| `src/app/features/wizard/` | `GuindaleraWizardComponent` con flujo guiado de 4 pasos, conversión `m²` construidos/útiles (`1,18`), comparativa anuncio vs. regateo y creación de escenario en el Simulador. |
 | `src/app/features/scenarios/` | Pestañas `ScenarioManagerComponent`, flujos modales para renombrar/duplicar/eliminar, exportación/importación JSON y borrado de datos locales. |
 | `src/app/shared/` | `HeaderComponent` (integrado con `ThemeService`), `NumericSliderInputComponent`, `StatusBadgeComponent` y `CurrencyFormatPipe`. |
 | `scripts/update-market-data.ts` | Script ETL para Node 22 con *timeout* de seguridad (`10s`) y validación de rangos numéricos para actualizaciones mensuales automáticas. |
@@ -207,7 +214,7 @@ spanish-mortgage-planner/
 │   └── app/
 │       ├── app.config.ts               # Detección sin Zone.js + registro de Service Worker
 │       ├── core/                       # Modelos y servicios (+ tests Vitest)
-│       ├── features/                   # dashboard, forms, results, market, scenarios
+│       ├── features/                   # dashboard, forms, results, wizard, market, scenarios
 │       └── shared/                     # Header, slider numérico, badge y pipe de moneda
 ├── AGENTS.md                           # Arquitectura del proyecto y guía para agentes
 ├── ngsw-config.json                    # dataGroup freshness para JSON mensual de mercado

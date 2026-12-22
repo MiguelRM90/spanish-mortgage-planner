@@ -4,12 +4,12 @@
 
 # Spanish Mortgage Planner
 
-**100% local-first Spanish home purchase, French mortgage, Madrid taxation & renovation planner.**<br />
-No ads · No accounts · No servers · **100% Offline PWA**
+**Planificador 100% local de compra de vivienda, hipoteca francesa, fiscalidad en Madrid y reforma integral.**<br />
+Sin anuncios · Sin cuentas · Sin servidores · **PWA 100% Offline**
 
 <p>
   <a href="https://miguelrm90.github.io/spanish-mortgage-planner/">
-    <img src="https://img.shields.io/badge/Live%20Demo-Open%20App-4f46e5?style=for-the-badge&logo=githubpages&logoColor=white" alt="Open Live Demo" />
+    <img src="https://img.shields.io/badge/Live%20Demo-Abrir%20App-4f46e5?style=for-the-badge&logo=githubpages&logoColor=white" alt="Abrir Live Demo" />
   </a>
 </p>
 
@@ -20,46 +20,50 @@ No ads · No accounts · No servers · **100% Offline PWA**
   <img src="https://img.shields.io/badge/Angular-22.1-dd0031?style=flat-square&logo=angular&logoColor=white" alt="Angular 22.1" />
   <img src="https://img.shields.io/badge/TypeScript-6.0%20strict-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 6.0 strict" />
   <img src="https://img.shields.io/badge/UI-pwa--ui--core-4338ca?style=flat-square" alt="pwa-ui-core" />
-  <img src="https://img.shields.io/badge/PWA-100%25%20Offline-10b981?style=flat-square&logo=pwa&logoColor=white" alt="100% Offline PWA" />
+  <img src="https://img.shields.io/badge/PWA-100%25%20Offline-10b981?style=flat-square&logo=pwa&logoColor=white" alt="PWA 100% Offline" />
   <img src="https://img.shields.io/badge/Vitest-47%20tests-6e9f18?style=flat-square&logo=vitest&logoColor=white" alt="Vitest 47 unit tests" />
-  <img src="https://img.shields.io/badge/Privacy-Zero%20Tracking-0f172a?style=flat-square" alt="Zero Tracking" />
+  <img src="https://img.shields.io/badge/Privacidad-Cero%20Rastreo-0f172a?style=flat-square" alt="Cero Rastreo" />
   <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-MIT-64748b?style=flat-square" alt="MIT License" />
+    <img src="https://img.shields.io/badge/Licencia-MIT-64748b?style=flat-square" alt="Licencia MIT" />
   </a>
+</p>
+
+<p>
+  <strong>🇪🇸 Español</strong> · <a href="README.en.md">🇬🇧 Read in English</a>
 </p>
 
 </div>
 
 ---
 
-## Visual Showcase
+## Demostración Visual
 
-Automatically adapts to your system's **Light** or **Dark** theme via `pwa-ui-core` `ThemeService` and native CSS `light-dark()` tokens.
+Se adapta automáticamente al tema **Claro** u **Oscuro** del sistema mediante `ThemeService` de `pwa-ui-core` y tokens nativos CSS `light-dark()`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.png" />
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.png" />
-  <img src="docs/assets/hero-light.png" alt="Spanish Mortgage Planner Simulator dashboard showing live mortgage KPIs, liquidity balance, and equity projection" width="100%" />
+  <img src="docs/assets/hero-light.png" alt="Panel del simulador Spanish Mortgage Planner mostrando KPIs hipotecarios en vivo, balance de liquidez y proyección de patrimonio" width="100%" />
 </picture>
 
-### Market Observatory (Interactive `€/m²` Chart) + Mobile-First PWA
+### Observatorio de Mercado (Gráfico interactivo `€/m²`) + PWA Mobile-First
 
-Desktop **La Guindalera Market Observatory** with interactive hover/tap/keyboard price spread tooltips paired with the **mobile simulator** and its live sticky bottom summary bar (`< lg`).
+**Observatorio de Mercado de La Guindalera** en escritorio con *tooltips* interactivos de brecha de precio (ratón, táctil y teclado), junto al **simulador móvil** con su barra inferior fija de resumen en vivo (`< lg`).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mobile-desktop-dark.png" />
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/mobile-desktop-light.png" />
-  <img src="docs/assets/mobile-desktop-light.png" alt="La Guindalera Market Observatory interactive SVG chart alongside mobile simulator with sticky live summary bar" width="100%" />
+  <img src="docs/assets/mobile-desktop-light.png" alt="Gráfico SVG interactivo del Observatorio de La Guindalera junto al simulador móvil con barra inferior de resumen" width="100%" />
 </picture>
 
 <details>
-<summary><strong>📱 Scan QR to open the Live Demo on your phone</strong></summary>
+<summary><strong>📱 Escanea el QR para abrir la Live Demo en tu móvil</strong></summary>
 
 <div align="center">
 
 <br />
 
-<img src="docs/assets/qr-live-demo.png" alt="QR code for Spanish Mortgage Planner Live Demo" width="220" height="220" />
+<img src="docs/assets/qr-live-demo.png" alt="Código QR de la Live Demo de Spanish Mortgage Planner" width="220" height="220" />
 
 <br />
 
@@ -67,91 +71,91 @@ Desktop **La Guindalera Market Observatory** with interactive hover/tap/keyboard
 
 </div>
 
-- **iOS (Safari)**: Open the link → tap **Share** → **Add to Home Screen**.
-- **Android (Chrome)**: Open the link → tap **Install App** (or the browser menu → **Install app**).
-- Once installed, the Service Worker caches the app shell and market dataset for full offline use.
+- **iOS (Safari)**: Abre el enlace → pulsa **Compartir** → **Añadir a pantalla de inicio**.
+- **Android (Chrome)**: Abre el enlace → pulsa **Instalar aplicación** (o menú del navegador → **Instalar app**).
+- Una vez instalada, el Service Worker almacena en caché la aplicación y el histórico de mercado para su uso completo sin conexión.
 
 </details>
 
 ---
 
-## Why Spanish Mortgage Planner?
+## ¿Por qué Spanish Mortgage Planner?
 
-Generic mortgage calculators ignore Spanish purchase taxes, renovation levies, recurring ownership costs, and the gap between portal asking prices and notarized deed prices. Most bank calculators also ask for your email or phone number to generate leads.
+Las calculadoras hipotecarias genéricas ignoran los impuestos reales de compraventa en España, la fiscalidad de la reforma, los gastos recurrentes de propiedad y la diferencia entre precios de anuncio en portales y precios escriturados. Además, la mayoría de calculadoras bancarias solicitan correo o teléfono para captar *leads*.
 
-| Capability | Bank & Portal Calculators | **Spanish Mortgage Planner** |
+| Capacidad | Calculadoras de Bancos y Portales | **Spanish Mortgage Planner** |
 | :--- | :--- | :--- |
-| **Privacy & Data Ownership** | Lead-gen forms, cookies, analytics | **100% `localStorage`**, zero telemetry, strict CSP, one-click local wipe |
-| **Madrid Purchase Taxation** | Flat "approx. 10% expenses" | **Resale `ITP` (`6%` / `4%`, `0%` buyer `AJD`)** per Art. 31.2 TRLITPAJD & Ley 5/2019 LCCI, or **New Build `IVA` (`10%`) + `AJD` (`0.75%` / `0.40%`)** |
-| **Renovation & Municipal Taxes** | Not supported | **Parametric 10-trade engine** (`850 / 1,100 / 1,350 €/m²` or custom) + `10%` reduced `IVA` + `4%` Madrid `ICIO`, dual cash vs. mortgage financing, equity projection |
-| **True Monthly Housing Effort** | Mortgage payment only | French payment **+ prorated `communityFeeMonthly`, `ibiAnnual`, `homeInsuranceAnnual`, `lifeInsuranceAnnual`** vs. Banco de España `35%` net-income rule |
-| **Real vs. Asking Market Data** | Portal averages only | **Barrio 04.4 La Guindalera (`28028`)** quarterly deed vs. portal series (`2022–2026`), smart counter-offer & tax-savings calculator, 12M Euribor stress test (`1.75% / 2.20% / 3.65%`) |
-| **Offline & Mobile Ergonomics** | Desktop forms, slow on mobile | **Zoneless Angular 22 PWA**, sticky `< lg` live summary bar, `≥ 44px` touch targets, `inputmode` numeric/decimal keyboards, adaptive Light/Dark mode |
+| **Privacidad y Datos** | Formularios de contacto, cookies, analítica | **100% `localStorage`**, cero telemetría, CSP estricta y borrado local en un clic |
+| **Fiscalidad de Compra en Madrid** | Estimación plana de "aprox. 10% gastos" | **Segunda mano `ITP` (`6%` / `4%`, `0% AJD` comprador)** según Art. 31.2 TRLITPAJD y Ley 5/2019 LCCI, u **Obra nueva `IVA` (`10%`) + `AJD` (`0,75%` / `0,40%`)** |
+| **Reforma e Impuestos Municipales** | No soportado | **Motor paramétrico de 10 gremios** (`850 / 1.100 / 1.350 €/m²` o personalizado) + `10% IVA` reducido + `4% ICIO` Madrid, doble financiación (efectivo vs. hipoteca) y proyección de *equity* |
+| **Esfuerzo Mensual Real** | Solo cuota hipotecaria | Cuota francesa **+ `communityFeeMonthly`, `ibiAnnual`, `homeInsuranceAnnual` y `lifeInsuranceAnnual` prorrateados** frente al límite del `35%` del Banco de España |
+| **Datos Reales vs. Anuncios** | Solo medias de portales | **Barrio 04.4 La Guindalera (`28028`)** serie trimestral escriturada vs. oferta (`2022–2026`), calculadora de contraoferta y ahorro fiscal, y test de estrés de Euríbor 12M (`1,75% / 2,20% / 3,65%`) |
+| **Ergonomía Offline y Móvil** | Formularios de escritorio lentos en móvil | **PWA Angular 22 sin Zone.js**, barra fija `< lg` con resumen en vivo, controles táctiles `≥ 44px`, teclados `inputmode` numéricos y modo Claro/Oscuro adaptativo |
 
 ---
 
-## Core Capabilities & Financial Model
+## Capacidades Principales y Modelo Financiero
 
-### 1. French Amortization Engine
-Every scenario computes exact monthly installments, total interest paid, and a complete amortization schedule using the French constant-payment system:
+### 1. Motor de Amortización Francesa
+Cada escenario calcula la cuota mensual exacta, los intereses totales y el cuadro de amortización completo mediante el sistema francés de cuota constante:
 
 $$M = P \cdot \frac{r(1 + r)^n}{(1 + r)^n - 1}$$
 
-where $P$ is total financed capital (property loan + optionally financed renovation share), $r = \frac{\text{TIN}}{12 \cdot 100}$, and $n = \text{term in months}$.
+donde $P$ es el capital total financiado (hipoteca del inmueble + parte financiada de la reforma), $r = \frac{\text{TIN}}{12 \cdot 100}$ y $n$ es el plazo en meses.
 
-### 2. Comunidad de Madrid Taxation Regimes
-- **Resale (`resale`)**: `ITP` (`6.0%` general, `4.0%` reduced) with **0% variable `AJD`** on the purchase deed (legally incompatible with `ITP` under Art. 31.2 RDL 1/1993 TRLITPAJD; mortgage deed `AJD` is paid by the lender under RD-ley 17/2018 & Ley 5/2019 LCCI).
-- **New Build (`new_build`)**: `IVA` (`10.0%` default, editable) **plus** purchase-deed `AJD` (`0.75%` general / `0.40%` reduced, editable).
-- Closing costs: Notary, Land Registry, administrative agency (`gestoría`), and official ECO-compliant appraisal.
+### 2. Regímenes Fiscales de la Comunidad de Madrid
+- **Segunda mano (`resale`)**: `ITP` (`6,0%` general, `4,0%` reducido) con **0% de `AJD` variable** en la escritura de compraventa (legalmente incompatible con `ITP` según el Art. 31.2 del RDL 1/1993 TRLITPAJD; el `AJD` de la escritura de hipoteca lo abona el banco conforme al RD-ley 17/2018 y la Ley 5/2019 LCCI).
+- **Obra nueva (`new_build`)**: `IVA` (`10,0%` por defecto, editable) **más** `AJD` de compraventa (`0,75%` general / `0,40%` reducido, editable).
+- Gastos de cierre: Notaría, Registro de la Propiedad, gestoría y tasación oficial homologada ECO.
 
-### 3. Parametric Renovation & Equity Projection
-- Flexible floor area (`m²`) with market unit tiers (`850 €/m²` Basic, `1,100 €/m²` Comfort, `1,350 €/m²` High-End, or custom `€/m²`) broken down across 10 construction trades.
-- Automatically applies Madrid's **10% reduced `IVA`** (primary residence renovation, Ley 37/1992) and **4% municipal `ICIO`**.
-- Compares **100% cash renovation** vs. **Purchase + Renovation mortgage** financing and projects post-renovation market value and latent net equity.
+### 3. Reforma Paramétrica y Proyección de Patrimonio (*Equity*)
+- Superficie configurable (`m²`) con calidades de mercado (`850 €/m²` Básica, `1.100 €/m²` Confort, `1.350 €/m²` Alta o precio personalizado `€/m²`) desglosadas en 10 partidas de obra.
+- Aplica automáticamente en Madrid el **10% de `IVA` reducido** (reforma en vivienda habitual, Ley 37/1992) y el **4% de `ICIO` municipal**.
+- Compara **reforma 100% con ahorro propio** frente a **hipoteca de Compra + Reforma**, proyectando el valor de mercado tras la reforma y el patrimonio neto latente (*equity*).
 
-### 4. Recurring Monthly Ownership Outlay & Risk Diagnostics
-- Adds prorated monthly community fees, annual `IBI`, home insurance, and life insurance to show **Total Monthly Housing Outlay**, total effort ratio, and net disposable household income.
-- Benchmarks both mortgage-only and total housing effort against the **35% Banco de España** guideline alongside initial cash surplus/deficit checks.
+### 4. Gasto Mensual Recurrente y Diagnóstico de Riesgos
+- Suma de forma prorrateada la cuota de comunidad, el `IBI` anual, el seguro de hogar y el seguro de vida para mostrar el **Gasto Mensual Total de Vivienda**, la ratio de esfuerzo total y la renta disponible neta del hogar.
+- Evalúa tanto el esfuerzo hipotecario como el esfuerzo total frente a la recomendación del **35% del Banco de España**, junto al control de superávit o déficit de liquidez inicial.
 
-### 5. La Guindalera Market Observatory & Euribor Stress Test
-- Interactive SVG quarterly chart comparing **asking prices (`€/m²`)** vs. **notarized deed prices (`€/m²`)** with mouse hover, touch tap, and keyboard navigation (`tabindex="0"` + Arrow keys).
-- **Smart Counter-Offer Calculator**: computes recommended offer price, cash discount, and tax savings synchronized to the active scenario's effective purchase tax rate (`ITP` or `IVA + AJD`), with one-click application to the simulator.
-- **Euribor 12M Radar**: stress-tests the active scenario's payment under Optimistic (`1.75%`), Base (`2.20%`), and Pessimistic (`3.65%`) interest rate scenarios using the shared French amortization engine.
+### 5. Observatorio de Mercado de La Guindalera y Test de Estrés de Euríbor
+- Gráfico SVG trimestral interactivo que compara **precio de oferta (`€/m²`)** frente a **precio escriturado real (`€/m²`)** con soporte para ratón, toque y teclado (`tabindex="0"` + flechas).
+- **Calculadora de Contraoferta Inteligente**: estima el precio recomendado de oferta, el descuento en efectivo y el ahorro fiscal sincronizado con el tipo impositivo efectivo del escenario activo (`ITP` o `IVA + AJD`), con aplicación en un clic al simulador.
+- **Radar de Euríbor 12M**: somete la cuota del escenario activo a pruebas de estrés bajo escenarios Optimista (`1,75%`), Base (`2,20%`) y Pesimista (`3,65%`) usando el mismo motor francés.
 
-### 6. Multi-Scenario Management
-- Keep multiple property or rate simulations side by side using top scenario pills/tabs (`ScenarioManagerComponent`).
-- Create, rename, duplicate, delete, reset defaults, wipe local storage, and export/import scenarios as sanitized JSON backups.
+### 6. Gestión Multi-Escenario
+- Mantén múltiples simulaciones de pisos o tipos de interés en paralelo mediante pestañas superiores (`ScenarioManagerComponent`).
+- Crea, renombra, duplica, elimina, restaura valores por defecto, borra el almacenamiento local y exporta o importa copias de seguridad en JSON sanitizado.
 
 ---
 
-## Architecture & How It Works
+## Arquitectura y Funcionamiento
 
 ```text
-Code            public          (this repository)
-Data            private         (100% localStorage on your device)
+Código          público         (este repositorio)
+Datos           privados        (100% localStorage en tu dispositivo)
 Runtime         Angular 22      (Zoneless, Signals, ChangeDetectionStrategy.OnPush)
-Design System   pwa-ui-core     (Zero Tailwind — native CSS tokens & light-dark())
-Backend         none            (Static GitHub Pages + monthly scheduled ETL)
+Sistema UI      pwa-ui-core     (Sin Tailwind — tokens CSS nativos y light-dark())
+Backend         ninguno         (GitHub Pages estático + ETL mensual programado)
 ```
 
 ```mermaid
 flowchart LR
-    subgraph Sources["Official Open Data Sources"]
-        ECB["ECB REST API (Euribor 12M)"]
-        INE["INE API (Madrid IPV)"]
-        MAD["Madrid Open Data (Barrio 04.4)"]
+    subgraph Sources["Fuentes Oficiales de Datos Abiertos"]
+        ECB["ECB REST API (Euríbor 12M)"]
+        INE["API INE (IPV Madrid)"]
+        MAD["Datos Abiertos Madrid (Barrio 04.4)"]
     end
 
-    subgraph ETL["GitHub Actions (Monthly Cron)"]
+    subgraph ETL["GitHub Actions (Cron Mensual)"]
         SCRIPT["scripts/update-market-data.ts"]
         DATA["public/data/guindalera-market-data.json"]
     end
 
-    subgraph PWA["Client Browser (Zero-Backend PWA)"]
+    subgraph PWA["Navegador del Cliente (PWA sin Backend)"]
         SW["ngsw Service Worker (freshness 3s / 30d)"]
-        CORE["Angular 22 Signals Engine (strict TS)"]
-        UI["pwa-ui-core Adaptive UI (Light / Dark)"]
-        STORE["localStorage (Sanitized JSON)"]
+        CORE["Motor Angular 22 Signals (TS estricto)"]
+        UI["UI Adaptativa pwa-ui-core (Claro / Oscuro)"]
+        STORE["localStorage (JSON Sanitizado)"]
     end
 
     ECB --> SCRIPT
@@ -164,98 +168,102 @@ flowchart LR
     CORE <--> STORE
 ```
 
-### Subsystem Responsibilities
+### Responsabilidades por Subsistema
 
-| Path | Responsibility |
+| Ruta | Responsabilidad |
 | :--- | :--- |
-| `src/app/core/models/` | Strict TypeScript domain interfaces (`MortgageInputs`, `MortgageResults`, `RenovationInputs`, `Scenario`, `MarketData`). |
-| `src/app/core/services/` | Stateless calculation engines (`MortgageCalculatorService`, `RenovationCalculatorService`), `MarketDataService` (with runtime validation), and `ScenarioService` (sanitized persistence & `crypto.randomUUID()`). |
-| `src/app/features/forms/` | Collapsible mobile-first input cards for property/financing, taxation & recurring expenses, renovation, and household capacity. |
-| `src/app/features/results/` | Live KPI cards, equity projection, risk gauge, capital breakdown, and French amortization schedule table. |
-| `src/app/features/market/` | `MarketObservatoryComponent` with interactive SVG price spread chart, smart counter-offer engine, and Euribor stress tests. |
-| `src/app/features/scenarios/` | `ScenarioManagerComponent` tabs, rename/duplicate/delete modal flows, JSON backup export/import, and local wipe controls. |
-| `src/app/shared/` | `HeaderComponent` (integrating `ThemeService`), `NumericSliderInputComponent`, `StatusBadgeComponent`, and `CurrencyFormatPipe`. |
-| `scripts/update-market-data.ts` | Timeout-protected (`10s`) Node 22 ETL script with numeric bounds checks for automated monthly market updates. |
+| `src/app/core/models/` | Interfaces estrictas de dominio en TypeScript (`MortgageInputs`, `MortgageResults`, `RenovationInputs`, `Scenario`, `MarketData`). |
+| `src/app/core/services/` | Motores de cálculo sin estado (`MortgageCalculatorService`, `RenovationCalculatorService`), `MarketDataService` (con validación en tiempo de ejecución) y `ScenarioService` (persistencia sanitizada y `crypto.randomUUID()`). |
+| `src/app/features/forms/` | Tarjetas de entrada plegables *mobile-first* para inmueble/financiación, fiscalidad y gastos recurrentes, reforma y capacidad del hogar. |
+| `src/app/features/results/` | Tarjetas KPI en vivo, proyección de patrimonio, indicador de riesgo, desglose de capital y tabla de amortización francesa. |
+| `src/app/features/market/` | `MarketObservatoryComponent` con gráfico SVG interactivo de brecha de precios, motor de contraoferta y test de estrés de Euríbor. |
+| `src/app/features/scenarios/` | Pestañas `ScenarioManagerComponent`, flujos modales para renombrar/duplicar/eliminar, exportación/importación JSON y borrado de datos locales. |
+| `src/app/shared/` | `HeaderComponent` (integrado con `ThemeService`), `NumericSliderInputComponent`, `StatusBadgeComponent` y `CurrencyFormatPipe`. |
+| `scripts/update-market-data.ts` | Script ETL para Node 22 con *timeout* de seguridad (`10s`) y validación de rangos numéricos para actualizaciones mensuales automáticas. |
 
 <details>
-<summary><strong>Source Directory Tree</strong></summary>
+<summary><strong>Árbol de Directorios</strong></summary>
 
 ```text
 spanish-mortgage-planner/
+├── .agents/
+│   └── rules/
+│       ├── domain-madrid-mortgage.md   # Invariantes financieros, fiscales y de datos
+│       └── security-and-pwa.md         # Reglas de CSP, sanitización JSON, PWA y CI
 ├── .github/workflows/
-│   ├── deploy.yml                  # SHA-pinned build, test & GitHub Pages deploy
-│   └── update-market-data.yml      # Monthly cron ETL + JSON diff schema guard
+│   ├── deploy.yml                      # Build, tests y despliegue en GitHub Pages (SHAs fijados)
+│   └── update-market-data.yml          # Cron ETL mensual + guarda de esquema y diff JSON
 ├── docs/
-│   ├── assets/                     # Logo, QR code & light/dark README screenshots
-│   └── guia-compra-guindalera.md   # Practical buyer's guide in Spanish (La Guindalera)
+│   └── assets/                         # Logo, QR y capturas claro/oscuro del README
 ├── public/
 │   ├── data/guindalera-market-data.json
-│   ├── icons/                      # PWA icons (72–512 px)
+│   ├── icons/                          # Iconos PWA (72–512 px)
 │   └── manifest.webmanifest
 ├── scripts/
 │   └── update-market-data.ts
 ├── src/
-│   ├── index.html                  # Strict CSP, viewport-fit=cover, color-scheme
-│   ├── styles.css                  # pwa-ui-core tokens + Indigo brand theme
+│   ├── index.html                      # CSP estricta, viewport-fit=cover, color-scheme
+│   ├── styles.css                      # Tokens pwa-ui-core + tema de marca Índigo
 │   └── app/
-│       ├── app.config.ts           # Zoneless CD + Service Worker registration
-│       ├── core/                   # Models & services (+ Vitest specs)
-│       ├── features/               # dashboard, forms, results, market, scenarios
-│       └── shared/                 # Header, slider input, status badge, currency pipe
-├── ngsw-config.json                # Freshness dataGroup for monthly market JSON
-└── tsconfig.json                   # strict + strictTemplates
+│       ├── app.config.ts               # Detección sin Zone.js + registro de Service Worker
+│       ├── core/                       # Modelos y servicios (+ tests Vitest)
+│       ├── features/                   # dashboard, forms, results, market, scenarios
+│       └── shared/                     # Header, slider numérico, badge y pipe de moneda
+├── AGENTS.md                           # Arquitectura del proyecto y guía para agentes
+├── ngsw-config.json                    # dataGroup freshness para JSON mensual de mercado
+├── README.md                           # Documentación principal (Español)
+├── README.en.md                        # Documentación secundaria (Inglés)
+└── tsconfig.json                       # strict + strictTemplates
 ```
 
 </details>
 
-> **Domain Guide (Spanish):** See [`docs/guia-compra-guindalera.md`](docs/guia-compra-guindalera.md) for practical notes on building structures, `ITE` checks, Catastro reference value (`ITP` risks), and negotiation strategy in La Guindalera (`28028`).
+---
+
+## Privacidad y Endurecimiento de Seguridad (*Security Hardening*)
+
+- **Cero backend y cero rastreo**: Cada dato y escenario permanece en el `localStorage` de tu navegador. Puedes borrar todo en cualquier momento desde **Ajustes → Borrar datos locales**.
+- **Content Security Policy estricta**: `script-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` y `referrer: no-referrer` aplicados en `src/index.html` y verificados en CI.
+- **Deserialización segura**: Las importaciones JSON tienen un límite de `512 KB`, eliminan claves peligrosas (`__proto__`, `constructor`, `prototype`) y validan/acotan los rangos numéricos (por ejemplo, `loanTermYears` en `[1, 50]`) para evitar bloqueos en el cliente.
+- **Guarda en tiempo de ejecución para datos de mercado**: `MarketDataService` valida la estructura del JSON remoto antes de actualizar los *signals*, manteniendo de forma segura el *fallback* sin conexión si algo falla.
+- **Seguridad en cadena de suministro**: Los *workflows* de GitHub Actions fijan las acciones por SHA de commit completo, fijan `pwa-ui-core` a un commit SHA en CI y validan el *diff* del JSON de mercado antes de hacer *commit*.
 
 ---
 
-## Privacy & Security Hardening
+## Pruébalo y Desarrollo Local
 
-- **Zero backend & zero tracking**: Every input and scenario stays inside your browser's `localStorage`. You can inspect or erase everything at any time via **Settings → Borrar datos locales**.
-- **Strict Content Security Policy**: `script-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, and `referrer: no-referrer` enforced in `src/index.html` and verified in CI.
-- **Safe deserialization**: JSON imports are capped at `512 KB`, strip `__proto__` / `constructor` / `prototype`, and validate/clamp numeric ranges (e.g., `loanTermYears` in `[1, 50]`) to prevent client-side DoS.
-- **Runtime market data guard**: `MarketDataService` validates remote JSON structure before updating signals, falling back cleanly to cached offline data.
-- **Supply-chain hardening**: GitHub Actions workflows pin actions to full commit SHAs, pin `pwa-ui-core` to a commit SHA during CI builds, and validate market JSON diffs before committing.
+- **Live Demo en un clic**: [https://miguelrm90.github.io/spanish-mortgage-planner/](https://miguelrm90.github.io/spanish-mortgage-planner/)
 
----
+### Ejecución en Local
 
-## Try It & Local Development
-
-- **One-click Live Demo**: [https://miguelrm90.github.io/spanish-mortgage-planner/](https://miguelrm90.github.io/spanish-mortgage-planner/)
-
-### Running Locally
-
-`package.json` links the shared local design system `"pwa-ui-core": "file:../pwa-ui-core"`, so clone both repositories side by side:
+`package.json` enlaza el sistema de diseño compartido local `"pwa-ui-core": "file:../pwa-ui-core"`, así que clona ambos repositorios en el mismo directorio padre:
 
 ```bash
-# 1. Clone both repositories into the same parent folder
+# 1. Clona ambos repositorios en la misma carpeta padre
 git clone https://github.com/MiguelRM90/pwa-ui-core.git
 git clone https://github.com/MiguelRM90/spanish-mortgage-planner.git
 
-# 2. Install dependencies and start the dev server
+# 2. Instala dependencias y arranca el servidor de desarrollo
 cd spanish-mortgage-planner
 pnpm install
 pnpm start
 ```
 
-Open `http://localhost:4200/` in your browser.
+Abre `http://localhost:4200/` en tu navegador.
 
-### Available `pnpm` Scripts
+### Scripts `pnpm` Disponibles
 
-| Command | Description |
+| Comando | Descripción |
 | :--- | :--- |
-| `pnpm start` | Start Angular dev server at `http://localhost:4200/` |
-| `pnpm test --watch=false` | Run the Vitest unit test suite once |
-| `pnpm build` | Build production bundle into `dist/spanish-mortgage-planner` |
-| `pnpm run build:gh-pages` | Build with `--base-href /spanish-mortgage-planner/` |
-| `pnpm run update-data` | Sync latest 12M Euribor & public indices via ETL script |
-| `pnpm run add-quarter` | Interactively append a new quarterly La Guindalera price point |
+| `pnpm start` | Inicia el servidor de desarrollo Angular en `http://localhost:4200/` |
+| `pnpm test --watch=false` | Ejecuta una vez la suite de tests unitarios con Vitest |
+| `pnpm build` | Compila el *bundle* de producción en `dist/spanish-mortgage-planner` |
+| `pnpm run build:gh-pages` | Compila con `--base-href /spanish-mortgage-planner/` |
+| `pnpm run update-data` | Sincroniza el último Euríbor 12M e índices públicos mediante el script ETL |
+| `pnpm run add-quarter` | Añade de forma interactiva un nuevo punto trimestral de La Guindalera |
 
 ---
 
-## License
+## Licencia
 
-MIT License — see [LICENSE](LICENSE) for details.
+Licencia MIT — consulta [LICENSE](LICENSE) para más detalles.
